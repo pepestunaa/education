@@ -87,7 +87,6 @@ export default function Home() {
   return <div className={catalog?.member ? "mcc-site mcc-signed-in" : "mcc-site"}>
     <header className="mcc-header"><div className="mcc-wrap mcc-nav">
       <Brand className="mcc-brand"/>
-      {catalog?.member && <CampusProfile member={catalog.member}/>}
       <div className="mcc-account-nav">{catalog?.member
         ? <button type="button" className="mcc-member-link" onClick={logout} disabled={busy}>Keluar</button>
         : <a href="/masuk" className="mcc-sign-in">Masuk anggota</a>}
@@ -115,6 +114,7 @@ export default function Home() {
         </dl>
         <a href={courseHref(registration.course)} className="mcc-secondary mcc-action-link">{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</a>
         <p>Jika ingin pindah kelas atau mengundurkan diri, hubungi pengurus MCC.</p></div></section>}
+      {catalog?.member && <div className="mcc-home-profile"><CampusProfile member={catalog.member}/></div>}
       <section className="mcc-course-section" aria-labelledby="mcc-courses">
         <div className="mcc-section-top"><h2 id="mcc-courses">Pilihan kelas</h2>
           {catalog && <span className={"mcc-open" + (catalog.open ? "" : " closed")}>{catalog.open ? "Pendaftaran dibuka" : "Pendaftaran ditutup"}</span>}</div>
