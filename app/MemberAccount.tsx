@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { Course } from "@/lib/courses";
+import type { Course, CourseSeat } from "@/lib/courses";
 import type { TimeSlot } from "@/lib/schedule";
 
 type Member = { memberId: string; name: string };
 export type CampusMember = Member & { photoUrl: string | null; isStaff: boolean };
 export type Registration = Member & { id: string; course: Course; contact: string; availability: TimeSlot[]; confirmedAt: string | null };
 export type Catalog = {
-  classes: { id: Course; capacity: number; remaining: number }[];
+  classes: CourseSeat[];
   member: CampusMember | null;
   registration: Registration | null;
   open: boolean;

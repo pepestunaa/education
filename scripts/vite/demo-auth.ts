@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
+import { courses, type Course, type CourseSeat } from "../../lib/courses";
 import { parseAvailability, type TimeSlot } from "../../lib/schedule";
 
 type Member = { memberId: string; name: string; photoUrl: null; isStaff: boolean };
-type Course = "web" | "ai";
 type Registration = {
   id: string;
   memberId: string;
@@ -53,12 +53,12 @@ export function demoAuth(): Plugin {
   const sessions = new Map<string, Member>();
   const registrations = new Map<string, Registration>();
   const capacity: Record<Course, number> = { web: 40, ai: 20 };
-  const courses = ["web", "ai"] as const;
 
-  function catalog() {
-    return courses.map(id => ({
-      id, capacity: capacity[id],
-      remaining: capacity[id] - [...registrations.values()].filter(row => row.course === id).length,
+  function catalog(): CourseSeat[] {
+    return Object.values(courses).map(course => ({
+      ...course,
+      capacity: capacity[course.id],
+      remaining: capacity[course.id] - [...registrations.values()].filter(row => row.course === course.id).length,
     }));
   }
 

@@ -2,23 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Brand from "../Brand";
-import { CampusProfile, readCatalog, type CampusMember, type Catalog } from "../MemberAccount";
+import { CampusProfile, readCatalog, type CampusMember, type Catalog, type Registration } from "../MemberAccount";
 import Membership from "./Membership";
 import Attendance from "./Attendance";
-import { describeSlot, type TimeSlot } from "@/lib/schedule";
-import { courseNames as titles, type Course } from "@/lib/courses";
+import { describeSlot } from "@/lib/schedule";
+import { courses, type Course, type CourseSeat } from "@/lib/courses";
 
-type Registration = {
-  id: string;
-  memberId: string;
-  name: string;
-  contact: string;
-  course: Course;
-  availability: TimeSlot[];
-  confirmedAt: string | null;
-};
 type Recap = {
-  classes: { id: Course; capacity: number; remaining: number }[];
+  classes: CourseSeat[];
   registrations: Registration[];
   open: boolean;
 };
@@ -49,7 +40,7 @@ async function staffRequest(onAccessDenied: () => void, method = "GET", change?:
 function downloadRoster(rows: Registration[], filter: string) {
   const table = [
     ["NIM", "Nama", "WhatsApp", "Kelas", "Waktu luang (WIB)", "Konfirmasi komitmen (UTC)"],
-    ...rows.map((row) => [row.memberId, row.name, row.contact, titles[row.course], row.availability.map(describeSlot).join(", "), row.confirmedAt || "Belum dikonfirmasi"]),
+    ...rows.map((row) => [row.memberId, row.name, row.contact, courses[row.course].name, row.availability.map(describeSlot).join(", "), row.confirmedAt || "Belum dikonfirmasi"]),
   ];
   const csv = table.map((row) => row.map((value) => {
     const safe = /^\s*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
@@ -241,10 +232,10 @@ function StaffDashboard({ member, onAccessDenied }: { member: CampusMember; onAc
         </nav>
         <div hidden={section !== "rekap"}>
         <section className="ma-summary" aria-label="Ringkasan kelas">
-          {recap.classes.map(({ id, remaining, capacity }) => <div className={`ma-meter ma-${id}`} key={id}>
-            <h2>{titles[id]}</h2>
+          {recap.classes.map(({ id, name, remaining, capacity }) => <div className={`ma-meter ma-${id}`} key={id}>
+            <h2>{name}</h2>
             <p><strong>{capacity - remaining}</strong> / {capacity} peserta</p>
-            <progress aria-label={`Kursi terisi ${titles[id]}`} value={capacity - remaining} max={capacity}/>
+            <progress aria-label={`Kursi terisi ${name}`} value={capacity - remaining} max={capacity}/>
             <span>{remaining} kursi tersisa</span>
           </div>)}
           <div className="ma-switch"><h2>Pendaftaran kelas</h2>
@@ -266,25 +257,25 @@ function StaffDashboard({ member, onAccessDenied }: { member: CampusMember; onAc
           </div>
           <div className="ma-filters" role="group" aria-label="Tampilkan kelas">
             {(["semua", "web", "ai"] as const).map((value) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-              {value === "semua" ? "Semua kelas" : titles[value]}
+              {value === "semua" ? "Semua kelas" : courses[value].name}
             </button>)}
           </div>
           {!recap.open && rows.length > 0 && <p className="ma-status-hint">Buka kembali pendaftaran untuk memindahkan atau membatalkan peserta.</p>}
-          {rows.length === 0 ? <p className="ma-empty">Belum ada peserta terdaftar{filter !== "semua" && ` di kelas ${titles[filter]}`}.</p> :
+          {rows.length === 0 ? <p className="ma-empty">Belum ada peserta terdaftar{filter !== "semua" && ` di kelas ${courses[filter].name}`}.</p> :
           <div className="ma-scroll">
             <table aria-label="Peserta terdaftar"><thead><tr><th scope="col">Nama / NIM</th><th scope="col">WhatsApp</th><th scope="col">Kelas</th><th scope="col">Waktu dan komitmen</th><th scope="col">Tindakan</th></tr></thead>
               <tbody>{rows.map((row) => {
                 const target = row.course === "web" ? "ai" : "web";
                 return <tr key={row.id}>
                   <th scope="row"><span>{row.name}</span><small>{row.memberId}</small></th>
-                  <td>{row.contact}</td><td><span className={`ma-course ma-${row.course}`}>{titles[row.course]}</span></td>
+                  <td>{row.contact}</td><td><span className={`ma-course ma-${row.course}`}>{courses[row.course].name}</span></td>
                   <td>{row.availability.length ? row.availability.map(describeSlot).join(", ") + " WIB" : "Belum diisi"}<small>{row.confirmedAt ? "Sudah dikonfirmasi" : "Menunggu konfirmasi"}</small></td>
-                  <td className="ma-actions"><button disabled={busy || stale || !recap.open || !capacities[target]} aria-label={`Pindahkan ${row.name} ke ${titles[target]}`}
+                  <td className="ma-actions"><button disabled={busy || stale || !recap.open || !capacities[target]} aria-label={`Pindahkan ${row.name} ke ${courses[target].name}`}
                     title={capacities[target] ? undefined : "Kelas tujuan penuh"}
-                    onClick={() => void update("PATCH", { id: row.id, course: target }, `Pindahkan ${row.name} dari ${titles[row.course]} ke ${titles[target]}?`, "Peserta berhasil dipindahkan.")}>
-                    Pindah ke {titles[target]}</button>
+                    onClick={() => void update("PATCH", { id: row.id, course: target }, `Pindahkan ${row.name} dari ${courses[row.course].name} ke ${courses[target].name}?`, "Peserta berhasil dipindahkan.")}>
+                    Pindah ke {courses[target].name}</button>
                     <button className="ma-danger" disabled={busy || stale || !recap.open} aria-label={`Batalkan pendaftaran ${row.name}`}
-                      onClick={() => void update("DELETE", { id: row.id }, `Batalkan pendaftaran ${row.name}? Kursinya di kelas ${titles[row.course]} akan tersedia kembali.`, "Pendaftaran peserta telah dibatalkan.")}>Batalkan</button>
+                      onClick={() => void update("DELETE", { id: row.id }, `Batalkan pendaftaran ${row.name}? Kursinya di kelas ${courses[row.course].name} akan tersedia kembali.`, "Pendaftaran peserta telah dibatalkan.")}>Batalkan</button>
                   </td></tr>;
               })}</tbody>
             </table>

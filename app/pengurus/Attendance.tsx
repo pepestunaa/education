@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { courseNames, type Course } from "@/lib/courses";
+import { courses, type Course } from "@/lib/courses";
 
 type Status = "hadir" | "izin" | "alpa" | null;
 type Registration = { id: string; memberId: string; name: string; course: Course };
@@ -43,7 +43,7 @@ function MeetingForm({ course, students, busy, onCancel, onCreate }: {
     });
   }
   return <form className="ma-attendance-form" onSubmit={submit}>
-    <h3>Pertemuan baru · {courseNames[course]}</h3>
+    <h3>Pertemuan baru · {courses[course].name}</h3>
     <div className="ma-attendance-fields">
       <label>Study group<input name="studyGroup" maxLength={64} placeholder={course === "web" ? "Mis. FS-01" : "Mis. AI-01"} required /></label>
       <label>Pekan kegiatan<select name="week">{weeks.map(week => <option key={week} value={week}>Pekan {week}</option>)}</select></label>
@@ -120,7 +120,7 @@ export default function Attendance({ onAccessDenied, registrations }: { onAccess
     <p className="ma-attendance-hint">Catat kehadiran setiap pertemuan. Target anggota minimal satu kali hadir per pekan kegiatan selama 16 pekan.</p>
     <div className="ma-filters" aria-label="Kelas presensi" role="group">
       {(["web", "ai"] as const).map(item => <button key={item} disabled={busy || creating} aria-pressed={item === course}
-        onClick={() => { setCourse(item); setSelected(""); setNotice(""); }}>{courseNames[item]}</button>)}
+        onClick={() => { setCourse(item); setSelected(""); setNotice(""); }}>{courses[item].name}</button>)}
     </div>
     {error && <p className="ma-error" role="alert">{error}</p>}
     {notice && <p className="ma-success" role="status">{notice}</p>}
@@ -144,7 +144,7 @@ export default function Attendance({ onAccessDenied, registrations }: { onAccess
             <option value="">Belum dicatat</option><option value="hadir">Hadir</option><option value="izin">Izin</option><option value="alpa">Alpa</option>
           </select></td></tr>)}</tbody>
       </table></div>}
-      {students.length > 0 && <details className="ma-attendance-recap"><summary>Rekap kehadiran mingguan · {courseNames[course]}</summary>
+      {students.length > 0 && <details className="ma-attendance-recap"><summary>Rekap kehadiran mingguan · {courses[course].name}</summary>
         <table aria-label="Jumlah pekan hadir"><thead><tr><th scope="col">Peserta</th><th scope="col">Pekan hadir</th><th scope="col">Total</th></tr></thead>
           <tbody>{students.map(student => {
             const present = [...(attended.get(student.memberId) ?? [])].sort((a, b) => a - b);

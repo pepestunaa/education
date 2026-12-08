@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Brand from "../../Brand";
 import LoginForm from "../../LoginForm";
 import { CampusProfile, readCatalog, type Catalog, type Registration } from "../../MemberAccount";
-import { courseCodes, courseDetails, courseHref, courseNames, type Course } from "@/lib/courses";
+import { courses, courseHref, type Course } from "@/lib/courses";
 import { days, parseAvailability, type TimeSlot } from "@/lib/schedule";
 
 type AvailabilityRow = TimeSlot & { id: number };
@@ -29,7 +29,7 @@ function EnrollmentSummary({ course, contact, availability }: {
   return <dl className="enrollment-summary">
     <div className="enrollment-summary-item">
       <dt>Kelas</dt>
-      <dd><span className={`enrollment-code enrollment-code-${course}`}>{courseCodes[course]}</span> {courseNames[course]}</dd>
+      <dd><span className={`enrollment-code enrollment-code-${course}`}>{courses[course].code}</span> {courses[course].name}</dd>
     </div>
     <div className="enrollment-summary-item">
       <dt>WhatsApp</dt><dd>{contact}</dd>
@@ -218,6 +218,7 @@ export default function Enrollment({ course }: { course: Course }) {
 
   const registration = catalog?.registration;
   const seat = catalog?.classes.find(candidate => candidate.id === course);
+  const { code, name, description } = seat ?? courses[course];
   const unavailable = !catalog?.open || !seat?.remaining;
   const status = registration?.course === course ? "Terdaftar"
     : !catalog ? null
@@ -233,11 +234,11 @@ export default function Enrollment({ course }: { course: Course }) {
       {catalog?.demo && <p className="mcc-demo-note">Pratinjau lokal. Gunakan akun dummy di halaman ini.</p>}
       <header className="enrollment-heading">
         <div className="enrollment-heading-top">
-          <p className={`enrollment-code enrollment-code-${course}`}>{courseCodes[course]}</p>
+          <p className={`enrollment-code enrollment-code-${course}`}>{code}</p>
           {status && <span className={`enrollment-status${unavailable && registration?.course !== course ? " enrollment-status-closed" : ""}`}>{status}</span>}
         </div>
-        <h1>{courseNames[course]}</h1>
-        <p>{courseDetails[course]}</p>
+        <h1>{name}</h1>
+        <p>{description}</p>
         <dl className="enrollment-class-info">
           {seat && <div><dt>Kursi tersisa</dt><dd>{seat.remaining} dari {seat.capacity}</dd></div>}
           <div><dt>Target belajar</dt><dd>16 pertemuan</dd></div>
@@ -257,7 +258,7 @@ export default function Enrollment({ course }: { course: Course }) {
             <a href="/" className="mcc-button">Kembali ke beranda</a>
           </section>
           : registration && registration.course !== course ? <>
-            <h2>Kamu sudah terdaftar di {courseNames[registration.course]}</h2>
+            <h2>Kamu sudah terdaftar di {courses[registration.course].name}</h2>
             <p>Satu anggota dapat mengikuti satu kelas. Hubungi pengurus untuk mengganti kelas.</p>
             <a className="mcc-button enrollment-link" href={courseHref(registration.course)}>Lihat pendaftaranku</a>
           </> : !catalog.member ? <>

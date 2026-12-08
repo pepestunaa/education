@@ -1,9 +1,9 @@
 import { env } from "cloudflare:workers";
+import { courses, type Course, type CourseSeat } from "./courses";
 import { ApiError, bodyObject, endpoint, json } from "./http";
 import { authorizeAdmin, getMember } from "./members";
 import { parseAvailability } from "./schedule";
 
-type Course = "web" | "ai";
 type Row = Record<string, unknown>;
 
 const fields = "id, member_id AS memberId, name, contact, course, availability, confirmed_at AS confirmedAt";
@@ -45,13 +45,21 @@ function isOpen(result: D1Result<Row>) {
   return result.results[0]?.is_open === 1;
 }
 
+function packClasses(seats: Row[]): CourseSeat[] {
+  return seats.map(({ id, capacity, remaining }) => ({
+    ...courses[courseValue(id)],
+    capacity: Number(capacity),
+    remaining: Number(remaining),
+  }));
+}
+
 export const classOverview = endpoint(async request => {
   const db = env.DB;
   const member = await getMember(request);
   const queries = [db.prepare(seatsQuery), db.prepare(openQuery)];
   if (member) queries.push(db.prepare(byMember).bind(member.memberId));
   const [seats, settings, mine] = await db.batch<Row>(queries);
-  return json({ classes: seats.results, open: isOpen(settings), member, registration: unpack(mine?.results[0]) });
+  return json({ classes: packClasses(seats.results), open: isOpen(settings), member, registration: unpack(mine?.results[0]) });
 });
 
 export const createRegistration = endpoint(async request => {
@@ -87,7 +95,7 @@ export const adminOverview = endpoint(async request => {
   const [seats, list, settings] = await db.batch<Row>([
     db.prepare(seatsQuery), db.prepare(`SELECT ${fields} FROM registrations ORDER BY created_at, id`), db.prepare(openQuery),
   ]);
-  return json({ classes: seats.results, registrations: list.results.map(unpack), open: isOpen(settings) });
+  return json({ classes: packClasses(seats.results), registrations: list.results.map(unpack), open: isOpen(settings) });
 });
 
 function registrationId(value: unknown): string {

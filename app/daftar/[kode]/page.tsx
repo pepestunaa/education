@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
 import Enrollment from "./Enrollment";
-import { courseCodes, type Course } from "@/lib/courses";
+import { courses } from "@/lib/courses";
 
 export default async function EnrollmentPage({ params }: {
   params: Promise<{ kode: string }>;
 }) {
   const { kode } = await params;
-  const course = (Object.keys(courseCodes) as Course[])
-    .find(id => courseCodes[id].toLowerCase() === kode);
+  const course = Object.values(courses).find(item => item.code.toLowerCase() === kode);
   if (!course) notFound();
 
-  return <Enrollment course={course}/>;
+  return <Enrollment course={course.id}/>;
 }
