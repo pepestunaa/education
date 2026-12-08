@@ -5,7 +5,7 @@ import { days, describeSlot, parseAvailability, type TimeSlot } from "@/lib/sche
 
 export type Course = "web" | "ai";
 export type Member = { memberId: string; name: string };
-export type CampusMember = Member & { photoUrl: string | null };
+export type CampusMember = Member & { photoUrl: string | null; isStaff: boolean };
 export type Registration = Member & { id: string; course: Course; contact: string; availability: TimeSlot[]; confirmedAt: string | null };
 export type Catalog = {
   classes: { id: Course; capacity: number; remaining: number }[];

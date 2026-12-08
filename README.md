@@ -16,7 +16,7 @@ Buka alamat lokal yang ditampilkan. Data lokal terpisah dari data situs terbit. 
 
 ## Akses pengurus
 
-Buka `/pengurus` dan masukkan kunci dari `.sites-runtime/kunci-pengurus.txt` pada komputer pembuat proyek. Simpan kunci ini untuk pengurus. Kode aplikasi hanya menyimpan sidik kuncinya. Kunci asli dan database lokal dikecualikan dari source yang diterbitkan.
+Buka `/pengurus` dan masuk dengan akun kampus UMK. Portal pengurus memeriksa izin dari daftar anggota MCC setiap kali data diakses. Pengurus dapat memberi dan mencabut izin pengurus anggota lain di menu **Anggota MCC**. Izin akun sendiri dikelola pengurus lain.
 
 Pengurus dapat membuka atau menutup pendaftaran, mengunduh rekap peserta, memindahkan peserta ke kelas dengan kursi tersedia, dan membatalkan pendaftaran selama periode pendaftaran dibuka. Setelah periode ditutup, rekap menjadi dasar pencocokan waktu dan pembentukan study group.
 

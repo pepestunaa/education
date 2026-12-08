@@ -11,12 +11,13 @@ type Overview = { meetings: Meeting[]; participants: Participant[] };
 const courseNames = { web: "Web/FS", ai: "DS/AI" };
 const weeks = Array.from({ length: 16 }, (_, i) => i + 1);
 
-async function request<T>(accessKey: string, method = "GET", body?: object): Promise<T> {
+async function request<T>(onAccessDenied: () => void, method = "GET", body?: object): Promise<T> {
   const response = await fetch("/api/pengurus/presensi", {
-    method, cache: "no-store", headers: { Authorization: "Bearer " + accessKey, ...(body && { "Content-Type": "application/json" }) },
+    method, cache: "no-store", headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) onAccessDenied();
     const payload = await response.json().catch(() => null) as { error?: string } | null;
     throw new Error(payload?.error || "Data presensi belum dapat diakses.");
   }
@@ -63,7 +64,7 @@ function MeetingForm({ course, students, busy, onCancel, onCreate }: {
   </form>;
 }
 
-export default function Attendance({ accessKey, registrations }: { accessKey: string; registrations: Registration[] }) {
+export default function Attendance({ onAccessDenied, registrations }: { onAccessDenied: () => void; registrations: Registration[] }) {
   const [data, setData] = useState<Overview | null>(null);
   const [course, setCourse] = useState<Course>("web");
   const [selected, setSelected] = useState("");
@@ -76,11 +77,11 @@ export default function Attendance({ accessKey, registrations }: { accessKey: st
     let active = true;
     setBusy(true);
     setError("");
-    request<Overview>(accessKey).then(result => { if (active) setData(result); })
+    request<Overview>(() => { if (active) onAccessDenied(); }).then(result => { if (active) setData(result); })
       .catch(issue => { if (active) setError(issue.message); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [accessKey, refresh]);
+  }, [onAccessDenied, refresh]);
   const students = registrations.filter(person => person.course === course);
   const meetings = data?.meetings.filter(item => item.course === course) ?? [];
   const meeting = meetings.find(item => item.id === selected) ?? meetings[0];
@@ -97,8 +98,8 @@ export default function Attendance({ accessKey, registrations }: { accessKey: st
   async function create(body: Meeting & { participants: string[] }) {
     setBusy(true); setError(""); setNotice("");
     try {
-      await request(accessKey, "POST", body);
-      setData(await request<Overview>(accessKey));
+      await request(onAccessDenied, "POST", body);
+      setData(await request<Overview>(onAccessDenied));
       setSelected(body.id); setCreating(false); setNotice("Pertemuan tersimpan. Presensi peserta dapat diisi.");
     } catch (issue) { setError(issue instanceof Error ? issue.message : "Pertemuan belum dapat disimpan."); }
     finally { setBusy(false); }
@@ -106,7 +107,7 @@ export default function Attendance({ accessKey, registrations }: { accessKey: st
   async function record(person: Participant, status: Status) {
     setBusy(true); setError(""); setNotice("");
     try {
-      await request(accessKey, "PATCH", { meetingId: person.meetingId, registrationId: person.registrationId, status, previous: person.status });
+      await request(onAccessDenied, "PATCH", { meetingId: person.meetingId, registrationId: person.registrationId, status, previous: person.status });
       setData(old => old && ({ ...old, participants: old.participants.map(row =>
         row.registrationId === person.registrationId && row.meetingId === person.meetingId ? { ...row, status } : row) }));
       setNotice("Presensi " + person.name + " tersimpan.");

@@ -1,5 +1,3 @@
-import { adminKeyHash } from "./admin-key";
-
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
@@ -17,17 +15,6 @@ export function endpoint(action: (request: Request) => Promise<Response>) {
       return json({ error: "Data pendaftaran belum bisa diakses. Coba lagi sebentar." }, 503);
     }
   };
-}
-
-export async function authorizeAdmin(request: Request) {
-  const authorization = request.headers.get("authorization") ?? "";
-  const key = /^Bearer ([^\s]{1,512})$/i.exec(authorization)?.[1];
-  if (key) {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
-    const hex = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
-    if (hex === adminKeyHash) return;
-  }
-  throw new ApiError(401, "Masukkan kunci akses pengurus yang valid.");
 }
 
 export async function bodyObject(request: Request): Promise<Record<string, unknown>> {

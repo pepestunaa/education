@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
-import { ApiError, authorizeAdmin, bodyObject, endpoint, json } from "./http";
-import { getMember } from "./members";
+import { ApiError, bodyObject, endpoint, json } from "./http";
+import { authorizeAdmin, getMember } from "./members";
 import { parseAvailability } from "./schedule";
 
 type Course = "web" | "ai";

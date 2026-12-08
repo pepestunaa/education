@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import MemberDialog, { CampusProfile, readCatalog, type CampusMember, type Catalog } from "../MemberDialog";
 import Membership from "./Membership";
 import Attendance from "./Attendance";
 import { describeSlot, type TimeSlot } from "@/lib/schedule";
@@ -24,20 +25,23 @@ type Change = { open: boolean } | { id: string; course?: Course };
 
 const titles: Record<Course, string> = { web: "Web/FS", ai: "DS/AI" };
 
-async function staffRequest(key: string, method = "GET", change?: Change) {
+class StaffAccessError extends Error {}
+
+async function staffRequest(onAccessDenied: () => void, method = "GET", change?: Change) {
   const response = await fetch("/api/pengurus", {
     method,
     cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      ...(change && { "Content-Type": "application/json" }),
-    },
+    headers: change ? { "Content-Type": "application/json" } : undefined,
     body: change ? JSON.stringify(change) : undefined,
   });
   if (!response.ok) {
     const data: unknown = await response.json().catch(() => null);
     const reason = data && typeof data === "object" && "error" in data && typeof data.error === "string"
       ? data.error : "Data belum dapat dimuat. Coba lagi.";
+    if (response.status === 401 || response.status === 403) {
+      onAccessDenied();
+      throw new StaffAccessError(reason);
+    }
     throw new Error(reason);
   }
   return response;
@@ -61,8 +65,112 @@ function downloadRoster(rows: Registration[], filter: string) {
 }
 
 export default function StaffPage() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState("");
+  const latestCheck = useRef(0);
+
+  const checkSession = useCallback(async () => {
+    const check = ++latestCheck.current;
+    try {
+      const next = await readCatalog();
+      if (check === latestCheck.current) {
+        setCatalog(next);
+        setError("");
+      }
+    } catch {
+      if (check === latestCheck.current) {
+        setCatalog(null);
+        setError("Sesi kampus belum dapat diperiksa. Coba lagi.");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void checkSession();
+    function recheckWhenVisible() {
+      if (document.visibilityState === "visible") void checkSession();
+    }
+    document.addEventListener("visibilitychange", recheckWhenVisible);
+    window.addEventListener("pageshow", recheckWhenVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", recheckWhenVisible);
+      window.removeEventListener("pageshow", recheckWhenVisible);
+      latestCheck.current++;
+    };
+  }, [checkSession]);
+
+  const onAccessDenied = useCallback(() => {
+    setCatalog(null);
+    void checkSession();
+  }, [checkSession]);
+
+  async function logout(switchAccount = false) {
+    ++latestCheck.current;
+    setSigningOut(true);
+    setCatalog(null);
+    setLoginOpen(false);
+    try {
+      const response = await fetch("/api/anggota", { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      await checkSession();
+      if (switchAccount) setLoginOpen(true);
+    } catch {
+      setError("Belum bisa keluar dari akun kampus. Coba lagi.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const member = catalog?.member;
+  return <div className="mcc-admin">
+    <nav className="ma-nav" aria-label="Navigasi pengurus">
+      <div className="ma-bar">
+        <a className="ma-brand" href="/"><span className="ma-emblem" aria-hidden="true">M</span> MCC Education</a>
+        <div className="ma-navlinks">
+          <a href="/">Halaman anggota</a>
+          {member && <button className="ma-quiet" onClick={() => void logout()} disabled={signingOut}>Keluar</button>}
+        </div>
+      </div>
+    </nav>
+    <main className="ma-main">
+      {member?.isStaff && !signingOut
+        ? <StaffDashboard key={member.memberId} member={member} onAccessDenied={onAccessDenied}/>
+        : <section className="ma-login">
+          <div className="ma-login-band" aria-hidden="true"><i/><i/><i/></div>
+          <div className="ma-login-body">
+            <p className="ma-kicker">MCC Education</p>
+            <h1>Ruang pengurus</h1>
+            {signingOut ? <p role="status">Menutup sesi kampus…</p> : error ? <>
+              <p className="ma-error" role="alert">{error}</p>
+              <button className="ma-primary" onClick={() => void checkSession()}>Periksa sesi</button>
+            </> : !catalog ? <p role="status">Memeriksa sesi kampus…</p> : member ? <>
+              <div className="mcc-site" style={{ display: "contents" }}><CampusProfile member={member}/></div>
+              <p className="ma-sub">Akun ini belum diberi izin sebagai pengurus MCC.</p>
+              <div className="ma-controls">
+                <button className="ma-primary" onClick={() => void checkSession()}>Periksa izin</button>
+                <button className="ma-light" onClick={() => void logout(true)}>Ganti akun kampus</button>
+              </div>
+            </> : <>
+              <p className="ma-sub">Masuk dengan akun kampus UMK yang memiliki izin pengurus.</p>
+              <button className="ma-primary" onClick={() => setLoginOpen(true)}>Masuk dengan akun kampus UMK</button>
+            </>}
+          </div>
+        </section>}
+    </main>
+    {loginOpen && catalog && !catalog.member && <div className="mcc-site" style={{ display: "contents" }}>
+      <MemberDialog course={null} catalog={catalog} onClose={() => setLoginOpen(false)} onCatalog={next => {
+        latestCheck.current++;
+        setCatalog(next);
+        setError("");
+      }}/>
+    </div>}
+  </div>;
+}
+
+function StaffDashboard({ member, onAccessDenied }: { member: CampusMember; onAccessDenied: () => void }) {
   const [section, setSection] = useState<"rekap" | "anggota" | "presensi">("rekap");
-  const [key, setKey] = useState("");
   const [recap, setRecap] = useState<Recap | null>(null);
   const [filter, setFilter] = useState<"semua" | Course>("semua");
   const [busy, setBusy] = useState(false);
@@ -72,43 +180,30 @@ export default function StaffPage() {
   const rows = recap?.registrations.filter((row) => filter === "semua" || row.course === filter) ?? [];
   const capacities = Object.fromEntries(recap?.classes.map((course) => [course.id, course.remaining]) ?? []);
 
-  async function load(credential: string) {
-    const response = await staffRequest(credential);
+  const load = useCallback(async () => {
+    const response = await staffRequest(onAccessDenied);
     const snapshot: Recap = await response.json();
     setRecap(snapshot);
     setStale(false);
-  }
+  }, [onAccessDenied]);
 
-  async function refresh(credential: string) {
+  const refresh = useCallback(async () => {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      await load(credential);
-      setKey(credential);
+      await load();
     } catch (issue) {
       setStale(true);
       setError(issue instanceof Error ? issue.message : "Gagal mengambil data peserta.");
     } finally {
       setBusy(false);
     }
-  }
+  }, [load]);
 
-  function login(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = String(new FormData(event.currentTarget).get("key") || "").trim();
-    if (value) void refresh(value);
-  }
-
-  function logout() {
-    setSection("rekap");
-    setRecap(null);
-    setKey("");
-    setFilter("semua");
-    setError("");
-    setNotice("");
-    setStale(false);
-  }
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   async function update(method: "PATCH" | "DELETE", change: Change, confirmation: string, success: string) {
     if (!window.confirm(confirmation)) return;
@@ -116,13 +211,17 @@ export default function StaffPage() {
     setError("");
     setNotice("");
     try {
-      await staffRequest(key, method, change);
+      await staffRequest(onAccessDenied, method, change);
       setNotice(success);
     } catch (issue) {
+      if (issue instanceof StaffAccessError) {
+        setBusy(false);
+        return;
+      }
       setError(issue instanceof Error ? issue.message : "Perubahan belum dapat disimpan.");
     }
     try {
-      await load(key);
+      await load();
     } catch {
       setStale(true);
       setError((previous) => [previous, "Muat ulang rekap untuk melihat data terakhir."].filter(Boolean).join(" "));
@@ -131,29 +230,14 @@ export default function StaffPage() {
     }
   }
 
-  return <div className="mcc-admin">
-    <nav className="ma-nav" aria-label="Navigasi pengurus">
-      <div className="ma-bar">
-        <a className="ma-brand" href="/"><span className="ma-emblem" aria-hidden="true">M</span> MCC Education</a>
-        <div className="ma-navlinks">
-          <a href="/">Halaman anggota</a>
-          {recap && <button className="ma-quiet" onClick={logout} disabled={busy}>Keluar</button>}
-        </div>
-      </div>
-    </nav>
-    <main className="ma-main">
+  return <>
       {!recap ? <section className="ma-login">
-        <div className="ma-login-band" aria-hidden="true"><i/><i/><i/></div>
         <div className="ma-login-body">
-          <p className="ma-kicker">MCC Education</p>
           <h1>Ruang pengurus</h1>
-          <p className="ma-sub">Masuk untuk melihat kuota kelas dan mengelola pendaftaran anggota.</p>
-          <form method="post" onSubmit={login}>
-            <label htmlFor="staff-key">Kunci akses pengurus</label>
-            <input id="staff-key" type="password" name="key" autoComplete="current-password" required/>
-            {error && <p className="ma-error" role="alert">{error}</p>}
-            <button className="ma-primary" disabled={busy}>{busy ? "Memuat rekap…" : "Masuk ke rekap"}</button>
-          </form>
+          {error ? <>
+            <p className="ma-error" role="alert">{error}</p>
+            <button className="ma-primary" onClick={() => void refresh()} disabled={busy}>Muat ulang rekap</button>
+          </> : <p role="status">Memuat rekap pendaftaran…</p>}
         </div>
       </section> : <>
         <header className="ma-heading"><p className="ma-kicker">MCC Education</p><h1>Ruang pengurus</h1></header>
@@ -183,7 +267,7 @@ export default function StaffPage() {
         <section className="ma-roster" aria-labelledby="ma-roster-title">
           <div className="ma-roster-top"><h2 id="ma-roster-title">Daftar peserta</h2>
             <div className="ma-controls">
-              <button className="ma-light" disabled={busy} onClick={() => void refresh(key)}>{busy ? "Memproses…" : "Muat ulang"}</button>
+              <button className="ma-light" disabled={busy} onClick={() => void refresh()}>{busy ? "Memproses…" : "Muat ulang"}</button>
               <button className="ma-primary" disabled={busy || stale || rows.length === 0} onClick={() => downloadRoster(rows, filter)}>Unduh CSV</button>
             </div>
           </div>
@@ -214,9 +298,8 @@ export default function StaffPage() {
           </div>}
         </section>
         </div>
-        <div hidden={section !== "anggota"}><Membership accessKey={key}/></div>
-        {section === "presensi" && <Attendance accessKey={key} registrations={recap.registrations}/>}
+        {section === "anggota" && <Membership currentMemberId={member.memberId} onAccessDenied={onAccessDenied}/>}
+        {section === "presensi" && <Attendance onAccessDenied={onAccessDenied} registrations={recap.registrations}/>}
       </>}
-    </main>
-  </div>;
+  </>;
 }

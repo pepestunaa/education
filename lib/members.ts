@@ -1,10 +1,11 @@
 import { env } from "cloudflare:workers";
-import { ApiError, authorizeAdmin, bodyObject, endpoint, json } from "./http";
+import { ApiError, bodyObject, endpoint, json } from "./http";
 
 import { authenticateCampus, fetchCampusPhoto } from "./campus";
 
 type Member = { memberId: string; name: string };
-type CampusMember = Member & { photoUrl: string | null };
+type CampusMember = Member & { photoUrl: string | null; isStaff: boolean };
+type StaffFlag = { isStaff: 0 | 1 };
 const sessionSeconds = 14 * 24 * 60 * 60;
 
 export function normalizeMemberId(input: unknown) {
@@ -42,12 +43,23 @@ async function sessionHash(request: Request) {
 export async function getMember(request: Request): Promise<CampusMember | null> {
   const tokenHash = await sessionHash(request);
   if (!tokenHash) return null;
-  return env.DB.prepare(`
-    SELECT members.member_id AS memberId, sessions.campus_name AS name, sessions.campus_photo_url AS photoUrl
+  const member = await env.DB.prepare(`
+    SELECT members.member_id AS memberId, sessions.campus_name AS name,
+      sessions.campus_photo_url AS photoUrl, members.is_staff AS isStaff
     FROM mcc_member_sessions AS sessions
     JOIN mcc_members AS members ON members.member_id = sessions.member_id
     WHERE sessions.token_hash = ? AND sessions.expires_at > unixepoch() AND sessions.campus_name IS NOT NULL
-  `).bind(tokenHash).first<CampusMember>();
+  `).bind(tokenHash).first<Omit<CampusMember, "isStaff"> & StaffFlag>();
+  return member && { ...member, isStaff: member.isStaff === 1 };
+}
+
+export async function authorizeAdmin(request: Request) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) throw new ApiError(403, "Buka portal pengurus dari situs MCC.");
+  const member = await getMember(request);
+  if (!member) throw new ApiError(401, "Masuk dengan akun kampus untuk membuka portal pengurus.");
+  if (!member.isStaff) throw new ApiError(403, "Akun kampus ini belum mendapat akses pengurus MCC.");
+  return member;
 }
 
 async function limitLogin(request: Request, username: string) {
@@ -92,15 +104,16 @@ export const signIn = endpoint(async request => {
   const token = randomToken(32);
   const tokenHash = await hash(token);
   const previous = await sessionHash(request);
-  const [write] = await db.batch([
+  const [write, , role] = await db.batch<StaffFlag>([
     db.prepare(`
       INSERT INTO mcc_member_sessions (token_hash, member_id, expires_at, campus_name, campus_photo_url)
       SELECT ?, member_id, unixepoch() + ?, ?, ? FROM mcc_members WHERE member_id = ?
     `).bind(tokenHash, sessionSeconds, profile.name, photoUrl, memberId),
     db.prepare("DELETE FROM mcc_member_sessions WHERE expires_at <= unixepoch() OR token_hash = ?").bind(previous),
+    db.prepare("SELECT is_staff AS isStaff FROM mcc_members WHERE member_id = ?").bind(memberId),
   ]);
   if (write.meta.changes !== 1) throw new ApiError(403, "NIM dari akun kampus ini belum terdaftar sebagai anggota MCC.");
-  const response = json({ member: { memberId, name: profile.name, photoUrl } });
+  const response = json({ member: { memberId, name: profile.name, photoUrl, isStaff: role.results[0]?.isStaff === 1 } });
   const { name, attributes } = cookiePolicy(request);
   response.headers.set("Set-Cookie", name + "=" + token + "; " + attributes + "; Max-Age=" + sessionSeconds);
   return response;
@@ -117,8 +130,8 @@ export const signOut = endpoint(async request => {
 
 export const listMembers = endpoint(async request => {
   await authorizeAdmin(request);
-  const { results } = await env.DB.prepare("SELECT member_id AS memberId, name FROM mcc_members ORDER BY member_id").all<Member>();
-  return json({ members: results });
+  const { results } = await env.DB.prepare("SELECT member_id AS memberId, name, is_staff AS isStaff FROM mcc_members ORDER BY member_id").all<Member & StaffFlag>();
+  return json({ members: results.map(member => ({ ...member, isStaff: member.isStaff === 1 })) });
 });
 
 function parseImport(rows: unknown): Member[] {
@@ -157,4 +170,22 @@ export const importMembers = endpoint(async request => {
     `).bind(payload),
   ]);
   return json({ added: added.meta.changes, updated: updated.meta.changes });
+});
+
+export const changeStaffPermission = endpoint(async request => {
+  const actor = await authorizeAdmin(request);
+  const body = await bodyObject(request);
+  const memberId = normalizeMemberId(body.memberId);
+  if (!memberId || typeof body.isStaff !== "boolean") throw new ApiError(400, "Pilih anggota dan izin pengurus yang sesuai.");
+  if (actor.memberId === memberId) throw new ApiError(400, "Izin akses akunmu sendiri dikelola oleh pengurus lain.");
+  const updated = await env.DB.prepare(`
+    UPDATE mcc_members SET is_staff = ?1 WHERE member_id = ?2
+      AND EXISTS (SELECT 1 FROM mcc_members WHERE member_id = ?3 AND is_staff = 1)
+    RETURNING is_staff AS isStaff
+  `).bind(Number(body.isStaff), memberId, actor.memberId).first<StaffFlag>();
+  if (!updated) {
+    await authorizeAdmin(request);
+    throw new ApiError(404, "NIM tidak ditemukan di daftar anggota MCC.");
+  }
+  return json({ memberId, isStaff: updated.isStaff === 1 });
 });

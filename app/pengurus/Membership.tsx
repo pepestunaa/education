@@ -4,8 +4,15 @@ import { useEffect, useState } from "react";
 import type { Cell, Workbook, Worksheet } from "exceljs";
 
 type Member = { memberId: string; name: string };
+type RosterMember = Member & { isStaff: boolean };
 type ImportResult = { added: number; updated: number };
 type Preview = { rows: Member[]; issues: string[] };
+
+class StaffRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
 
 function cellText(cell: Cell): string {
   const value = cell.value;
@@ -74,19 +81,27 @@ function inspectSheet(sheet: Worksheet): Preview {
   return { rows, issues };
 }
 
-async function callStaff<T>(accessKey: string, method: string, body?: object): Promise<T> {
+async function callStaff<T>(method: string, body?: object): Promise<T> {
   const response = await fetch("/api/pengurus/anggota", {
     method, cache: "no-store",
-    headers: { Authorization: "Bearer " + accessKey, ...(body && { "Content-Type": "application/json" }) },
+    headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await response.json() as T & {error?: string};
-  if (!response.ok) throw new Error(data.error || "Daftar anggota belum dapat diakses.");
+  const data = await response.json().catch(() => null) as (T & { error?: string }) | null;
+  if (!response.ok || !data) throw new StaffRequestError(data?.error || "Daftar anggota belum dapat diakses.", response.status);
   return data;
 }
 
-export default function Membership({ accessKey }: {accessKey: string}) {
-  const [members, setMembers] = useState<Member[]>([]);
+function accessDenied(issue: unknown) {
+  return issue instanceof StaffRequestError && (issue.status === 401 || issue.status === 403);
+}
+
+export default function Membership({ currentMemberId, onAccessDenied }: {
+  currentMemberId: string;
+  onAccessDenied: () => void;
+}) {
+  const [members, setMembers] = useState<RosterMember[]>([]);
+  const [query, setQuery] = useState("");
   const [book, setBook] = useState<Workbook | null>(null);
   const [sheetName, setSheetName] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -96,15 +111,24 @@ export default function Membership({ accessKey }: {accessKey: string}) {
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
   const [fileKey, setFileKey] = useState(0);
+  const search = query.trim().toLowerCase();
+  const visibleMembers = members.filter(member =>
+    member.name.toLowerCase().includes(search) || member.memberId.toLowerCase().includes(search));
 
   useEffect(() => {
     let active = true;
     setReady(false);
-    callStaff<{members: Member[]}>(accessKey, "GET").then(data => {
+    callStaff<{ members: RosterMember[] }>("GET").then(data => {
       if (active) { setMembers(data.members); setReady(true); }
-    }).catch(() => { if (active) setError("Gagal memuat daftar anggota. Coba muat ulang."); });
+    }).catch((issue: unknown) => {
+      if (active) {
+        setMembers([]);
+        if (accessDenied(issue)) onAccessDenied();
+        else setError(issue instanceof Error ? issue.message : "Gagal memuat daftar anggota. Coba muat ulang.");
+      }
+    });
     return () => { active = false; };
-  }, [accessKey, revision]);
+  }, [currentMemberId, onAccessDenied, revision]);
 
   async function readFile(file?: File) {
     setBook(null); setPreview(null); setError(""); setMessage("");
@@ -128,11 +152,38 @@ export default function Membership({ accessKey }: {accessKey: string}) {
     if (!preview || preview.issues.length || !preview.rows.length || busy) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const result = await callStaff<ImportResult>(accessKey, "POST", {members: preview.rows});
+      const result = await callStaff<ImportResult>("POST", { members: preview.rows });
       setMessage(`Impor selesai. ${result.added} anggota baru, ${result.updated} nama diperbarui.`);
       setPreview(null); setBook(null); setFileKey(n => n + 1); setRevision(n => n + 1);
-    } catch (issue) { setError(issue instanceof Error ? issue.message : "Impor belum berhasil."); }
+    } catch (issue) {
+      if (accessDenied(issue)) onAccessDenied();
+      else setError(issue instanceof Error ? issue.message : "Impor belum berhasil.");
+    }
     finally { setBusy(false); }
+  }
+
+  async function updateAccess(member: RosterMember) {
+    if (busy || member.memberId === currentMemberId) return;
+    const isStaff = !member.isStaff;
+    const confirmation = isStaff
+      ? `Beri akses pengurus kepada ${member.name}? Pengurus dapat melihat data anggota, mengelola pendaftaran dan presensi, serta mengubah akses pengurus lain.`
+      : `Cabut akses pengurus ${member.name}? Ia tetap dapat masuk sebagai anggota MCC.`;
+    if (!window.confirm(confirmation)) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const result = await callStaff<Pick<RosterMember, "memberId" | "isStaff">>("PATCH", {
+        memberId: member.memberId,
+        isStaff,
+      });
+      setMembers(current => current.map(row => row.memberId === result.memberId ? { ...row, isStaff: result.isStaff } : row));
+      setMessage(result.isStaff ? `Akses pengurus diberikan kepada ${member.name}.` : `Akses pengurus ${member.name} dicabut.`);
+    } catch (issue) {
+      if (accessDenied(issue)) onAccessDenied();
+      else setError(issue instanceof Error ? issue.message : "Akses pengurus belum dapat diubah.");
+    } finally {
+      setRevision(n => n + 1);
+      setBusy(false);
+    }
   }
 
   return <section className="ma-roster membership" aria-labelledby="membership-title">
@@ -164,10 +215,25 @@ export default function Membership({ accessKey }: {accessKey: string}) {
     {message && <p className="ma-success" role="status">{message}</p>}
     {error && <p className="ma-error" role="alert">{error}</p>}
     <h3>Daftar anggota {ready && <span>({members.length})</span>}</h3>
+    {ready && members.length > 0 && <label htmlFor="member-search" className="membership-search">
+      Cari nama atau NIM
+      <input id="member-search" type="search" value={query} onChange={event => setQuery(event.target.value)}/>
+    </label>}
     {!ready ? <p role="status">Daftar anggota belum termuat.</p> : members.length === 0 ?
       <p className="membership-intro">Belum ada anggota. Pilih berkas Excel untuk menambahkan NIM dan nama.</p> :
-      <div className="membership-grid"><table><thead><tr><th scope="col">NIM</th><th scope="col">Nama</th></tr></thead>
-        <tbody>{members.map(member => <tr key={member.memberId}><td>{member.memberId}</td><td>{member.name}</td></tr>)}</tbody>
+      visibleMembers.length === 0 ? <p role="status">Tidak ada anggota yang cocok.</p> :
+      <div className="membership-grid"><table><thead><tr><th scope="col">NIM</th><th scope="col">Nama</th><th scope="col">Peran</th><th scope="col">Akses pengurus</th></tr></thead>
+        <tbody>{visibleMembers.map(member => {
+          const isCurrentMember = member.memberId === currentMemberId;
+          const action = member.isStaff ? "Cabut akses" : "Beri akses";
+          return <tr key={member.memberId}>
+            <td>{member.memberId}</td>
+            <td>{member.name}{isCurrentMember && <small>Akun kamu</small>}</td>
+            <td>{member.isStaff ? "Pengurus" : "Anggota"}</td>
+            <td><button type="button" className="ma-light" disabled={busy || isCurrentMember}
+              aria-label={`${action} pengurus ${member.name}`} onClick={() => void updateAccess(member)}>{action}</button></td>
+          </tr>;
+        })}</tbody>
       </table></div>}
   </section>;
 }

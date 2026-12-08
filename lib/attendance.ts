@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
-import { ApiError, authorizeAdmin, bodyObject, endpoint, json } from "./http";
+import { ApiError, bodyObject, endpoint, json } from "./http";
+import { authorizeAdmin } from "./members";
 
 const meetingFields = "id, course, study_group AS studyGroup, active_week AS week, meeting_date AS date, topic";
 const statuses = new Set(["hadir", "izin", "alpa"]);
