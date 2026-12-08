@@ -3,10 +3,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "MCC Education · Pendaftaran Kelas",
-  description: "Pilih kelas Web/FS atau DS/AI dan belajar bersama study group Muria Computer Club selama satu semester.",
+  description: "Pilih kelas Pengembangan Web Full Stack atau Data Science dan AI di Muria Computer Club.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: { url: "/logo-mcc.png", type: "image/png" },
   },
 };
 

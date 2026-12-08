@@ -91,7 +91,7 @@ export const signIn = endpoint(async request => {
   const username = typeof body.username === "string" ? body.username.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
   if (!username || username.length > 100 || /[\s\x00-\x1f\x7f]/.test(username) || !password || password.length > 256) {
-    throw new ApiError(400, "Isi username dan kata sandi akun kampus UMK.");
+    throw new ApiError(400, "Isi NIM dan kata sandi.");
   }
   await limitLogin(request, username);
   const profile = await authenticateCampus(username, password);
@@ -99,7 +99,7 @@ export const signIn = endpoint(async request => {
   if (!memberId) throw new ApiError(502, "NIM dari profil kampus tidak bisa diverifikasi.");
   const db = env.DB;
   const exists = await db.prepare("SELECT 1 FROM mcc_members WHERE member_id = ?").bind(memberId).first();
-  if (!exists) throw new ApiError(403, "NIM dari akun kampus ini belum terdaftar sebagai anggota MCC. Hubungi pengurus.");
+  if (!exists) throw new ApiError(403, "NIM ini belum terdata sebagai anggota MCC. Hubungi pengurus untuk memeriksa daftar anggota.");
   const photoUrl = await fetchCampusPhoto(username, password);
   const token = randomToken(32);
   const tokenHash = await hash(token);
@@ -112,7 +112,7 @@ export const signIn = endpoint(async request => {
     db.prepare("DELETE FROM mcc_member_sessions WHERE expires_at <= unixepoch() OR token_hash = ?").bind(previous),
     db.prepare("SELECT is_staff AS isStaff FROM mcc_members WHERE member_id = ?").bind(memberId),
   ]);
-  if (write.meta.changes !== 1) throw new ApiError(403, "NIM dari akun kampus ini belum terdaftar sebagai anggota MCC.");
+  if (write.meta.changes !== 1) throw new ApiError(403, "NIM ini belum terdata sebagai anggota MCC. Hubungi pengurus untuk memeriksa daftar anggota.");
   const response = json({ member: { memberId, name: profile.name, photoUrl, isStaff: role.results[0]?.isStaff === 1 } });
   const { name, attributes } = cookiePolicy(request);
   response.headers.set("Set-Cookie", name + "=" + token + "; " + attributes + "; Max-Age=" + sessionSeconds);

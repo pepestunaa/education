@@ -17,7 +17,7 @@ function unpack(row?: Row) {
 }
 
 function courseValue(value: unknown): Course {
-  if (value !== "web" && value !== "ai") throw new ApiError(400, "Pilih kelas Web/FS atau DS/AI.");
+  if (value !== "web" && value !== "ai") throw new ApiError(400, "Pilih salah satu kelas yang tersedia.");
   return value;
 }
 

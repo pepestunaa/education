@@ -21,11 +21,6 @@
 .mcc-nav, .mcc-section-top, .mcc-card-foot, .mcc-dialog-top, .mcc-footer > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .mcc-nav { min-height: 72px; }
 .mcc-brand { display: inline-flex; gap: 11px; align-items: center; font-size: 1.15rem; letter-spacing: -.045em; }
-.mcc-brand strong { font-weight: 780; }
-.mcc-brand strong span { font-weight: 500; }
-.mcc-mark { width: 32px; height: 32px; display: grid; place-content: center; background: var(--blue); border-radius: 8px; }
-.mcc-mark b, .mcc-mark i { display: block; background: #fff; width: 19px; height: 9px; clip-path: polygon(0 100%,0 48%,50% 0,100% 48%,100% 100%,50% 52%); }
-.mcc-mark i { margin-top: -1px; background: #b5c7ff; }
 .mcc-staff-link { font-weight: 600; font-size: .9rem; border: 1px solid var(--hair); padding: .4rem .85rem; border-radius: 6px; background: #fff; }
 .mcc-staff-link:hover { background: #edf2ff; border-color: #9eafd7; }
 .mcc-main { padding-top: 32px; padding-bottom: 52px; }
@@ -33,7 +28,7 @@
 .mcc-intro { padding: clamp(28px,4.6vw,56px); position: relative; z-index: 2; width: 65%; }
 .mcc-intro .mcc-org { color: #b9cafa; font: 650 .8rem/1.5 "IBM Plex Mono",Consolas,monospace; letter-spacing: .115em; }
 .mcc-intro h1 { font-family: "Barlow", "Segoe UI", Arial, sans-serif; font-size: clamp(2.65rem, 5.4vw, 4.85rem); font-weight: 690; line-height: .99; letter-spacing: -.058em; margin: 17px 0 16px; }
-.mcc-intro h1 span { color: #ffb585; }
+.mcc-intro h1 span { color: #8ed8c0; }
 .mcc-intro > p:last-child { font-size: 1.03rem; line-height: 1.55; max-width: 410px; color: #e1e8f9; }
 .mcc-blocks { position: absolute; z-index: 0; inset: 0 0 0 54%; display: grid; place-items: center; overflow: hidden; }
 .mcc-floor { position: absolute; width: 165%; height: 168%; left: -24%; top: 11%; transform: rotateX(56deg) rotateZ(-38deg); background-image: linear-gradient(to right,#7094ef35 1px,transparent 1px),linear-gradient(#7094ef35 1px,transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(ellipse, black 12%, transparent 72%); }
@@ -150,6 +145,20 @@
 
 .mcc-account-nav, .ma-sections { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .mcc-member-link { color: var(--blue); background: transparent; border: 0; font-weight: 650; padding: 6px 3px; }
+.mcc-site .mcc-sign-in {
+  display: inline-flex; align-items: center; gap: .65rem; min-height: 42px;
+  padding: .45rem .92rem; color: #fff; background: #22335c; border: 1px solid #22335c;
+  border-radius: 8px; font-size: .9rem; font-weight: 670; white-space: nowrap;
+}
+.mcc-sign-in:hover:enabled { background: #30497a; border-color: #30497a; }
+.mcc-sign-in:disabled { opacity: .55; }
+.mcc-sign-in-icon { position: relative; display: inline-block; width: 17px; height: 17px; color: #8ed8c0; }
+.mcc-sign-in-icon::before, .mcc-sign-in-icon::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border: 1.6px solid currentColor; }
+.mcc-sign-in-icon::before { width: 6px; height: 6px; top: 0; border-radius: 50%; }
+.mcc-sign-in-icon::after { width: 14px; height: 7px; bottom: 0; border-radius: 7px 7px 3px 3px; }
+.mcc-site .mcc-demo-note { padding: 9px 14px; margin-bottom: 14px; border-left: 4px solid #36846f; background: #e2f4ee; color: #204e43; font-size: .9rem; }
+.mcc-card-body { display: flex; flex-direction: column; }
+.mcc-card-body > p { flex: 1; }
 .mcc-slots { border: 1px solid var(--hair); border-radius: 9px; padding: 12px; margin: 16px 0; min-width: 0; }
 .mcc-slots legend { font-weight: 700; }
 .mcc-slots p { color: var(--muted); font-size: .9rem; }
@@ -166,3 +175,4 @@
 .ma-sections button { padding: 8px 12px; border: none; background: transparent; color: #354963; border-radius: 6px; font-weight: 600; }
 .ma-sections button[aria-current] { background: #233f80; color: white; }
 @media (max-width: 460px) { .mcc-account-nav { gap: 7px; font-size: .82rem; justify-content: end; } .mcc-nav { gap: 6px; } .mcc-account-nav .mcc-staff-link { padding: 4px; font-size: .82rem; } }
+@media (max-width: 390px) { .mcc-site .mcc-sign-in { padding-inline: .65rem; gap: .45rem; font-size: .83rem; } }

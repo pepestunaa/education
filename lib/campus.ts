@@ -17,7 +17,7 @@ function unavailable() {
 }
 
 function loginRejected() {
-  return new ApiError(401, "Login UMK ditolak. Periksa username dan kata sandi kampusmu.");
+  return new ApiError(401, "Keanggotaan MCC belum bisa diverifikasi. Periksa NIM dan kata sandimu.");
 }
 
 function campusPage(value: string, base: URL) {

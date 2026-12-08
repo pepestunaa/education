@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { courseNames, type Course } from "@/lib/courses";
 
-type Course = "web" | "ai";
 type Status = "hadir" | "izin" | "alpa" | null;
 type Registration = { id: string; memberId: string; name: string; course: Course };
 type Meeting = { id: string; course: Course; studyGroup: string; date: string; week: number; topic: string };
 type Participant = { registrationId: string; memberId: string; name: string; meetingId: string; status: Status };
 type Overview = { meetings: Meeting[]; participants: Participant[] };
-const courseNames = { web: "Web/FS", ai: "DS/AI" };
 const weeks = Array.from({ length: 16 }, (_, i) => i + 1);
 
 async function request<T>(onAccessDenied: () => void, method = "GET", body?: object): Promise<T> {

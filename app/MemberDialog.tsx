@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { courseDetails, courseNames, type Course } from "@/lib/courses";
 import { days, describeSlot, parseAvailability, type TimeSlot } from "@/lib/schedule";
 
-export type Course = "web" | "ai";
+export type { Course } from "@/lib/courses";
 export type Member = { memberId: string; name: string };
 export type CampusMember = Member & { photoUrl: string | null; isStaff: boolean };
 export type Registration = Member & { id: string; course: Course; contact: string; availability: TimeSlot[]; confirmedAt: string | null };
@@ -12,10 +13,22 @@ export type Catalog = {
   member: CampusMember | null;
   registration: Registration | null;
   open: boolean;
+  demo?: boolean;
 };
 
-const courseNames = { web: "Web Full Stack", ai: "Data Science & AI" };
 const blankSlot = (): TimeSlot => ({ day: "", start: "", end: "" });
+
+function ClassDetails({ course }: { course: Course }) {
+  return <section className="mcc-class-brief" aria-label="Rincian dan komitmen kelas">
+    <p className="mcc-class-summary">{courseDetails[course]}</p>
+    <h3>Komitmen kelas</h3>
+    <ul>
+      <li>Ikuti study group yang sama selama enam bulan dengan target 16 pertemuan.</li>
+      <li>Hadir minimal sekali per pekan kegiatan. Kehadiran dicatat dan kamu perlu mengabari pendamping jika berhalangan.</li>
+      <li>Siapkan materi atau tugas yang disepakati, ikut berdiskusi, dan hargai pendapat anggota lain.</li>
+    </ul>
+  </section>;
+}
 
 export async function readCatalog(): Promise<Catalog> {
   const response = await fetch("/api/kelas", { cache: "no-store" });
@@ -25,11 +38,12 @@ export async function readCatalog(): Promise<Catalog> {
 
 export function CampusProfile({ member }: { member: CampusMember }) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
-  return <div className="mcc-profile" aria-label="Profil kampus">
+  return <div className="mcc-profile" aria-label="Profil anggota">
     {member.photoUrl && failedPhoto !== member.photoUrl
       ? <img src={member.photoUrl} alt="" width={44} height={44} referrerPolicy="no-referrer" onError={() => setFailedPhoto(member.photoUrl)}/>
       : <span className="mcc-profile-initial" aria-hidden="true">{Array.from(member.name)[0]}</span>}
-    <div><strong>{member.name}</strong><small>NIM {member.memberId}</small></div>
+    <div><strong>{member.name}</strong><small>NIM {member.memberId}</small>
+      <span className="mcc-member-verified">Terdata sebagai anggota MCC</span></div>
   </div>;
 }
 
@@ -60,7 +74,7 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
     setError("");
     if (member && !review) {
       if (!parseAvailability(slots)) {
-        setError("Periksa pilihan waktumu. Jam selesai harus setelah jam mulai dan pilihan pada hari yang sama tidak boleh tumpang tindih.");
+        setError("Periksa waktu luangmu. Jam selesai harus setelah jam mulai dan rentang pada hari yang sama tidak boleh bertumpuk.");
         return;
       }
       setReview(true);
@@ -76,12 +90,13 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(member
           ? { course, contact, availability: slots, committed, attendanceAcknowledged: acknowledged }
-          : { username: form.get("username"), password: form.get("password") }),
+          : { username: form.get("nim"), password: form.get("password") }),
       });
       if (!response.ok) {
-        const body = await response.json() as { error?: string };
+        const body = await response.json().catch(() => null) as { error?: string } | null;
         if (member && (response.status === 409 || response.status === 401)) onCatalog(await readCatalog());
-        throw new Error(body.error || "Perubahan belum tersimpan. Coba lagi.");
+        const fallback = member ? "Perubahan belum tersimpan. Coba lagi." : "Belum bisa masuk. Periksa koneksi atau coba lagi sebentar.";
+        throw new Error(body?.error || fallback);
       }
       if (!member) formElement.reset();
       const next = await readCatalog();
@@ -98,29 +113,29 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
     setSlots(previous => previous.map((slot, i) => i === index ? { ...slot, [field]: value } : slot));
   }
 
-  return <dialog className="mcc-dialog" ref={dialog} aria-labelledby="dialog-title" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
+  return <dialog className={`mcc-dialog${course ? " mcc-course-dialog" : ""}`} ref={dialog} aria-labelledby="dialog-title" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
     <div className="mcc-dialog-top"><span className="mcc-code">{course ? courseNames[course] : "MCC Education"}</span>
       <button type="button" aria-label="Tutup" className="mcc-close" onClick={onClose} disabled={busy}>×</button></div>
-    <h2 id="dialog-title">{!member ? "Masuk dengan akun kampus UMK" : review ? "Konfirmasi komitmenmu" : "Waktu luang dan kontak"}</h2>
+    <h2 id="dialog-title">{!member ? "Masuk dengan akun kampus UMK" : review ? "Konfirmasi pendaftaran" : "Data pendaftaran"}</h2>
+    {course && !review && <ClassDetails course={course}/>}
     <form method="post" onSubmit={submit}>
       {!member ? <>
-        <p className="mcc-dialog-note">Masuk dengan akun KRS atau Kanal. MCC meneruskan kata sandi ke SSO UMK untuk verifikasi dan tidak menyimpannya. NIM dari profil kampus harus tercatat di daftar anggota MCC.</p>
-        <div className="mcc-fields"><label>Username kampus<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={100}/></label>
-          <label>Kata sandi kampus<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label></div>
+        <div className="mcc-fields"><label>NIM<input name="nim" autoComplete="username" inputMode="numeric" pattern="[0-9]+" required maxLength={24}/></label>
+          <label>Kata sandi<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label></div>
       </> : review ? <>
         <dl className="mcc-details"><dt>Anggota</dt><dd>{member.name} · {member.memberId}</dd>
           <dt>Kelas</dt><dd>{course && courseNames[course]}</dd><dt>WhatsApp</dt><dd>{contact}</dd>
-          <dt>Waktu (WIB)</dt><dd>{slots.map(describeSlot).join(", ")}</dd></dl>
+          <dt>Waktu luang (WIB)</dt><dd>{slots.map(describeSlot).join(", ")}</dd></dl>
         <label className="mcc-consent"><input type="checkbox" checked={committed} required onChange={e => setCommitted(e.target.checked)}/>
-          <span>Saya siap mengikuti study group tetap selama satu semester dan hadir minimal sekali di setiap pekan kegiatan, dengan target 16 pertemuan.</span></label>
+          <span>Saya siap mengikuti study group selama satu semester, hadir minimal sekali per pekan kegiatan, dan ikut berkontribusi dengan menghargai anggota lain.</span></label>
         <label className="mcc-consent"><input type="checkbox" checked={acknowledged} required onChange={e => setAcknowledged(e.target.checked)}/>
           <span>Saya memahami bahwa kehadiran saya dicatat di setiap pertemuan dan akan mengabari pendamping jika berhalangan.</span></label>
       </> : <>
         <CampusProfile member={member}/>
         <div className="mcc-fields"><label>Nomor WhatsApp<input type="tel" autoComplete="tel" placeholder="081234567890" required maxLength={25}
           value={contact} onChange={e => setContact(e.target.value)}/></label></div>
-        <fieldset className="mcc-slots"><legend>Pilihan waktu rutin (WIB)</legend>
-          <p>Isi satu atau beberapa waktu yang biasanya cocok. Jadwal pertemuan disepakati bersama grup.</p>
+        <fieldset className="mcc-slots"><legend>Waktu luang</legend>
+          <p>Isi hari dan rentang jam (WIB) saat kamu biasanya bisa hadir setiap minggu. Tambahkan beberapa rentang jika ada agar pengurus bisa mencocokkan jadwal study group.</p>
           {slots.map((slot, i) => <div className="mcc-slot" key={i}>
             <label>Hari<select required value={slot.day} aria-label={`Hari pilihan ${i + 1}`} onChange={e => updateSlot(i, "day", e.target.value)}>
               <option value="">Pilih hari</option>{days.map(day => <option key={day}>{day}</option>)}</select></label>
@@ -128,7 +143,7 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
             <label>Selesai<input aria-label={`Jam selesai ${i + 1}`} type="time" required value={slot.end} onChange={e => updateSlot(i, "end", e.target.value)}/></label>
             {slots.length > 1 && <button type="button" aria-label={`Hapus pilihan ${i + 1}`} onClick={() => setSlots(slots.filter((_, j) => j !== i))}>Hapus</button>}
           </div>)}
-          {slots.length < 14 && <button type="button" className="mcc-secondary" onClick={() => setSlots([...slots, blankSlot()])}>Tambah pilihan waktu</button>}
+          {slots.length < 14 && <button type="button" className="mcc-secondary" onClick={() => setSlots([...slots, blankSlot()])}>Tambah waktu luang</button>}
         </fieldset>
       </>}
       {member && !available && <p className="mcc-error" role="status">Kelas ini sudah penuh atau pendaftaran telah ditutup.</p>}

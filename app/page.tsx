@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import MemberDialog, { CampusProfile, readCatalog, type Catalog, type Course } from "./MemberDialog";
+import { useEffect, useRef, useState } from "react";
+import Brand from "./Brand";
+import MemberDialog, { CampusProfile, readCatalog, type Catalog } from "./MemberDialog";
+import { courseDetails, courseNames, type Course } from "@/lib/courses";
 import { describeSlot } from "@/lib/schedule";
 
-const courses = {
-  web: { code: "Web/FS", title: "Web Full Stack", desc: "Bangun aplikasi web dari tampilan yang dilihat pengguna sampai logika di balik layar.", capacity: 40 },
-  ai: { code: "DS/AI", title: "Data Science & AI", desc: "Jelajahi data, temukan pola, dan kenali cara kerja model kecerdasan buatan.", capacity: 20 },
-};
+const capacity = { web: 40, ai: 20 };
 const courseIds: Course[] = ["web", "ai"];
 
 function Blocks() {
@@ -33,39 +32,68 @@ export default function Home() {
   const [selected, setSelected] = useState<Course | "login" | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const catalogRequest = useRef(0);
+  const signingOut = useRef(false);
   async function refresh() {
+    const current = ++catalogRequest.current;
     setBusy(true);
     try {
       const next = await readCatalog();
-      setCatalog(next); setLoadError(false);
-    } catch { setLoadError(true); } finally { setBusy(false); }
+      if (current === catalogRequest.current) {
+        setCatalog(next);
+        setLoadError(false);
+      }
+    } catch {
+      if (current === catalogRequest.current) setLoadError(true);
+    } finally { setBusy(false); }
   }
   useEffect(() => {
     let active = true;
-    readCatalog().then(next => {
-      if (!active) return;
-      setCatalog(next);
-    }).catch(() => { if (active) setLoadError(true); });
-    return () => { active = false; };
+    async function syncCatalog() {
+      if (document.visibilityState !== "visible" || signingOut.current) return;
+      const current = ++catalogRequest.current;
+      try {
+        const next = await readCatalog();
+        if (active && current === catalogRequest.current) {
+          setCatalog(next);
+          setLoadError(false);
+        }
+      } catch {
+        if (active && current === catalogRequest.current) setLoadError(true);
+      }
+    }
+    void syncCatalog();
+    document.addEventListener("visibilitychange", syncCatalog);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", syncCatalog);
+    };
   }, []);
   async function logout() {
+    signingOut.current = true;
+    ++catalogRequest.current;
     setBusy(true);
     try {
       const response = await fetch("/api/anggota", { method: "DELETE" });
       if (!response.ok) throw new Error();
       setCatalog(current => current && ({ ...current, member: null, registration: null }));
-    } catch { setLoadError(true); } finally { setBusy(false); }
+    } catch { setLoadError(true); } finally {
+      signingOut.current = false;
+      setBusy(false);
+    }
   }
   const registration = catalog?.registration;
   return <div className="mcc-site">
     <header className="mcc-header"><div className="mcc-wrap mcc-nav">
-      <a href="/" className="mcc-brand" aria-label="MCC Education, beranda"><span className="mcc-mark" aria-hidden="true"><b /><i /></span><strong>MCC<span> Education</span></strong></a>
+      <Brand className="mcc-brand"/>
       <div className="mcc-account-nav">{catalog?.member
         ? <button type="button" className="mcc-member-link" onClick={logout} disabled={busy}>Keluar</button>
-        : <button type="button" className="mcc-member-link" disabled={!catalog} onClick={() => setSelected("login")}>Masuk anggota</button>}
-        <a href="/pengurus" className="mcc-staff-link">Portal pengurus</a></div>
+        : <button type="button" className="mcc-sign-in" disabled={!catalog} onClick={() => setSelected("login")}>
+          <span className="mcc-sign-in-icon" aria-hidden="true"/>Masuk anggota</button>}
+        {catalog?.member?.isStaff && <a href="/pengurus" className="mcc-staff-link">Portal pengurus</a>}</div>
     </div></header>
     <main className="mcc-wrap mcc-main">
+      {catalog?.demo && <p className="mcc-demo-note">Pratinjau lokal. Gunakan akun dummy di halaman ini.</p>}
       <section className="mcc-hero" aria-labelledby="mcc-title">
         <div className="mcc-intro"><p className="mcc-org">MURIA COMPUTER CLUB</p>
           <h1 id="mcc-title">Pendaftaran<br />kelas MCC<span>.</span></h1>
@@ -76,9 +104,9 @@ export default function Home() {
       {loadError && <div className="mcc-load-error" role="alert">Data kelas belum bisa diperbarui. <button type="button" disabled={busy} onClick={refresh}>Muat ulang</button></div>}
       {catalog?.member && <CampusProfile member={catalog.member}/>}
       {registration && <section className="mcc-record" aria-live="polite"><div className="mcc-check" aria-hidden="true">✓</div>
-        <div><h2>Kamu terdaftar di {courses[registration.course].title}</h2>
+        <div><h2>Kamu terdaftar di {courseNames[registration.course]}</h2>
         <p>Setelah pendaftaran ditutup, pengurus akan menghubungi nomor {registration.contact} untuk mencocokkan waktu study group.</p>
-        <p>{registration.confirmedAt ? "Komitmen kehadiran sudah dikonfirmasi." : "Lengkapi pilihan waktu dan konfirmasi komitmen kehadiranmu."}</p>
+        <p>{registration.confirmedAt ? "Komitmen kelas sudah dikonfirmasi." : "Lengkapi waktu luang dan konfirmasi komitmen kelasmu."}</p>
         {registration.availability.length > 0 && <p>Waktu luang (WIB): {registration.availability.map(describeSlot).join(", ")}</p>}
         <button type="button" className="mcc-secondary" onClick={() => setSelected(registration.course)}>{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</button>
         <p>Jika ingin pindah kelas atau mengundurkan diri, hubungi pengurus MCC.</p></div></section>}
@@ -86,14 +114,14 @@ export default function Home() {
         <div className="mcc-section-top"><h2 id="mcc-courses">Pilihan kelas</h2>
           {catalog && <span className={"mcc-open" + (catalog.open ? "" : " closed")}>{catalog.open ? "Pendaftaran dibuka" : "Pendaftaran ditutup"}</span>}</div>
         <div className="mcc-cards">{courseIds.map(id => {
-          const c = courses[id], seat = catalog?.classes.find(row => row.id === id);
+          const seat = catalog?.classes.find(row => row.id === id);
           const full = seat?.remaining === 0;
           return <article key={id} className="mcc-card">
             <CourseArt course={id} />
-            <div className="mcc-card-body"><span className={"mcc-code code-" + id}>{c.code}</span><h3>{c.title}</h3><p>{c.desc}</p>
+            <div className="mcc-card-body"><h3>{courseNames[id]}</h3><p>{courseDetails[id]}</p>
               <div className="mcc-card-foot"><div className="mcc-seat" aria-live="polite">
-                {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : <>Kuota {c.capacity} kursi</>}
-              </div><button type="button" className="mcc-choose" aria-label={"Pilih kelas " + c.title}
+                {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : <>Kuota {capacity[id]} kursi</>}
+              </div><button type="button" className="mcc-choose" aria-label={"Pilih kelas " + courseNames[id]}
                 disabled={!catalog || !catalog.open || !seat || full || !!registration || loadError} onClick={() => setSelected(id)}>
                 {registration?.course === id ? "Terdaftar" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button></div>
             </div>
@@ -106,6 +134,10 @@ export default function Home() {
     </main>
     <footer className="mcc-footer"><div className="mcc-wrap"><b>MCC Education</b><span>Muria Computer Club</span></div></footer>
     {selected && catalog && <MemberDialog course={selected === "login" ? null : selected} catalog={catalog}
-      onCatalog={setCatalog} onClose={() => setSelected(null)}/>}
+      onCatalog={next => {
+        ++catalogRequest.current;
+        setCatalog(next);
+        setLoadError(false);
+      }} onClose={() => setSelected(null)}/>}
   </div>;
 }

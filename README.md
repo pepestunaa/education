@@ -1,6 +1,6 @@
 # MCC Education
 
-Portal pendaftaran Web/FS (40 kursi) dan DS/AI (20 kursi). Satu NIM anggota MCC dapat memiliki satu pendaftaran aktif.
+Portal pendaftaran Pengembangan Web Full Stack (40 kursi) dan Data Science dan AI (20 kursi). Satu NIM anggota MCC dapat memiliki satu pendaftaran aktif.
 
 ## Menjalankan di komputer sendiri
 
@@ -13,6 +13,17 @@ npm run dev
 ```
 
 Buka alamat lokal yang ditampilkan. Data lokal terpisah dari data situs terbit. Situs privat juga mengikuti pengaturan akses pemilik di Sites.
+
+### Pratinjau dengan akun dummy
+
+Dari folder `web`, jalankan di PowerShell:
+
+```powershell
+$env:MCC_DEMO = "1"
+node node_modules/vite/bin/vite.js --port 5174
+```
+
+Buka `http://127.0.0.1:5174/` dan gunakan kata sandi `MccDemo123!`. NIM `900000001` masuk sebagai anggota, `900000002` masuk sebagai pengurus, dan `900000003` mensimulasikan NIM yang belum terdata. Data pratinjau tersimpan di memori sampai server dimatikan. Mode ini hanya berjalan di komputer lokal dan memakai respons simulasi.
 
 ## Akses pengurus
 

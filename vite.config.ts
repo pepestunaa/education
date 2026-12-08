@@ -9,11 +9,13 @@ import { localAuth } from "./scripts/vite/local-auth";
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ command }) => {
   configureToolEnvironment(process.cwd());
 
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
+  const useDemo = command === "serve" && !managedLinux && process.env.MCC_DEMO === "1";
+  const demo = useDemo ? (await import("./scripts/vite/demo-auth")).demoAuth() : false as const;
 
   return {
     server: {
@@ -38,6 +40,7 @@ export default defineConfig(async () => {
       },
     },
     plugins: [
+      demo,
       vinext(),
       sites({ portable: !managedLinux }),
       !managedLinux && localAuth(),

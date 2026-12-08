@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Brand from "../Brand";
 import MemberDialog, { CampusProfile, readCatalog, type CampusMember, type Catalog } from "../MemberDialog";
 import Membership from "./Membership";
 import Attendance from "./Attendance";
 import { describeSlot, type TimeSlot } from "@/lib/schedule";
+import { courseNames as titles, type Course } from "@/lib/courses";
 
-type Course = "web" | "ai";
 type Registration = {
   id: string;
   memberId: string;
@@ -22,8 +23,6 @@ type Recap = {
   open: boolean;
 };
 type Change = { open: boolean } | { id: string; course?: Course };
-
-const titles: Record<Course, string> = { web: "Web/FS", ai: "DS/AI" };
 
 class StaffAccessError extends Error {}
 
@@ -127,7 +126,7 @@ export default function StaffPage() {
   return <div className="mcc-admin">
     <nav className="ma-nav" aria-label="Navigasi pengurus">
       <div className="ma-bar">
-        <a className="ma-brand" href="/"><span className="ma-emblem" aria-hidden="true">M</span> MCC Education</a>
+        <Brand className="ma-brand"/>
         <div className="ma-navlinks">
           <a href="/">Halaman anggota</a>
           {member && <button className="ma-quiet" onClick={() => void logout()} disabled={signingOut}>Keluar</button>}
