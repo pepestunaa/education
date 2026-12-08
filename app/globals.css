@@ -1,5 +1,6 @@
 @import "./member.css";
-@import "./member-dialog.css";
+@import "./login-page.css";
+@import "./enrollment.css";
 @import "./pengurus/admin.css";
 @import "./pengurus/membership.css";
 @import "./pengurus/attendance.css";

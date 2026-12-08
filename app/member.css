@@ -18,7 +18,7 @@
 .mcc-site :focus-visible { outline: 3px solid #4264ec; outline-offset: 4px; }
 .mcc-wrap { width: min(1080px, calc(100% - 64px)); margin-inline: auto; }
 .mcc-header { border-bottom: 1px solid var(--hair); background: white; }
-.mcc-nav, .mcc-section-top, .mcc-card-foot, .mcc-dialog-top, .mcc-footer > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.mcc-nav, .mcc-section-top, .mcc-card-foot, .mcc-footer > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .mcc-nav { min-height: 72px; }
 .mcc-brand { display: inline-flex; gap: 11px; align-items: center; font-size: 1.15rem; letter-spacing: -.045em; }
 .mcc-staff-link { font-weight: 600; font-size: .9rem; border: 1px solid var(--hair); padding: .4rem .85rem; border-radius: 6px; background: #fff; }
@@ -48,7 +48,7 @@
 .mcc-program b { font-weight: 700; color: #213657; }
 .mcc-course-section { margin-top: 39px; }
 .mcc-section-top { margin-bottom: 17px; }
-.mcc-section-top h2, .mcc-record h2, .mcc-group h2, .mcc-dialog h2 { font-weight: 690; letter-spacing: -.043em; line-height: 1.18; }
+.mcc-section-top h2, .mcc-record h2, .mcc-group h2 { font-weight: 690; letter-spacing: -.043em; line-height: 1.18; }
 .mcc-section-top h2 { font-size: clamp(1.65rem,2.5vw,2.15rem); }
 .mcc-open { display: inline-flex; gap: 7px; align-items: center; font-size: .85rem; font-weight: 550; color: #236451; }
 .mcc-open::before { content: ""; width: 7px; height: 7px; background: #2b8a6a; border-radius: 50%; }
@@ -71,15 +71,16 @@
 .mcc-code { display: inline-block; color: #34528b; font: 650 .81rem/1.4 "IBM Plex Mono",Consolas,monospace; letter-spacing: .025em; }
 .code-ai { color: #995732; }
 .mcc-card h3 { font-size: 1.56rem; font-weight: 690; letter-spacing: -.045em; margin: 3px 0 6px; line-height: 1.25; }
-.mcc-card-body > p, .mcc-group p, .mcc-record p, .mcc-dialog-note { color: var(--muted); }
+.mcc-card-body > p, .mcc-group p, .mcc-record p { color: var(--muted); }
 .mcc-card-body > p { font-size: 1rem; line-height: 1.51; padding-bottom: 18px; }
 .mcc-card-foot { margin-top: auto; padding-top: 15px; border-top: 1px solid #dee5ee; width: 100%; }
 .mcc-seat { font-size: .89rem; color: #52617a; }
 .mcc-seat strong { color: var(--ink); font-size: 1rem; }
 .mcc-choose, .mcc-button, .mcc-secondary { display: inline-flex; justify-content: center; align-items: center; border: 1px solid transparent; border-radius: 6px; padding: .52rem .94rem; font-weight: 620; }
-.mcc-choose, .mcc-button, .mcc-site a.mcc-button { background: var(--blue); color: #fff; }
-.mcc-choose:hover:enabled, .mcc-button:hover:enabled, .mcc-site a.mcc-button:hover { background: #1f3994; }
+.mcc-choose, .mcc-button, .mcc-site a.mcc-button, .mcc-site a.mcc-choose { background: var(--blue); color: #fff; }
+.mcc-choose:hover:enabled, .mcc-button:hover:enabled, .mcc-site a.mcc-button:hover, .mcc-site a.mcc-choose:hover { background: #1f3994; }
 .mcc-secondary { background: white; border-color: var(--hair); color: var(--ink); }
+.mcc-action-link { margin-block: 6px; min-height: 44px; }
 .mcc-site button:disabled { color: #465671; background: #e3e9f2; cursor: default; }
 .mcc-group, .mcc-record { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border-radius: 12px; }
 .mcc-group { margin-top: 22px; background: #e8edf5; }
@@ -100,22 +101,13 @@
 .mcc-load-error, .mcc-error { padding: 10px 12px; color: #7c3330; background: #ffefeb; border-radius: 6px; }
 .mcc-load-error { margin-top: 20px; }
 .mcc-load-error button { text-decoration: underline; font-weight: 650; padding-inline: 4px; }
-.mcc-dialog { width: min(455px, calc(100% - 28px)); max-height: calc(100dvh - 30px); overflow: auto; margin: auto; border: 1px solid var(--hair); border-radius: 14px; padding: 24px; color: var(--ink); background: #fff; box-shadow: 0 24px 100px #15294a38; }
-.mcc-dialog::backdrop { background: #122443aa; }
-.mcc-dialog h2 { font-size: 1.7rem; margin: 10px 0 3px; }
-.mcc-dialog-sub { color: var(--muted); }
-.mcc-close { line-height: 1; color: var(--muted); background: #f1f4f9; width: 34px; height: 34px; border-radius: 6px; font-size: 1.4rem !important; }
 .mcc-fields { display: grid; gap: 13px; margin: 20px 0; }
 .mcc-fields label { display: grid; gap: 5px; font-weight: 600; }
 .mcc-fields input { width: 100%; padding: .52rem .65rem; border: 1px solid #99a9bd; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 400; }
 .mcc-fields small { font-size: .84rem; color: var(--muted); font-weight: 400; }
 .mcc-site .mcc-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; background: #f1f5fa; border-radius: 8px; padding: 14px; margin: 18px 0; }
 .mcc-details dt { color: var(--muted); }
-.mcc-site .mcc-returning { margin-top: 14px; color: var(--muted); font-size: .9rem; }
-.mcc-returning a { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
 .mcc-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.mcc-dialog .mcc-dialog-note, .mcc-dialog .mcc-error { margin: 16px 0; }
-.mcc-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 @media (max-width: 720px) {
   .mcc-wrap { width: calc(100% - 32px); }
   .mcc-nav { min-height: 60px; }
@@ -140,34 +132,18 @@
   .mcc-record, .mcc-group { padding: 16px; gap: 10px; }
   .mcc-section-top { gap: 8px; }
   .mcc-open { font-size: .8rem; }
-  .mcc-dialog { padding: 18px; }
 }
 
 .mcc-account-nav, .ma-sections { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .mcc-member-link { color: var(--blue); background: transparent; border: 0; font-weight: 650; padding: 6px 3px; }
 .mcc-site .mcc-sign-in {
-  display: inline-flex; align-items: center; gap: .65rem; min-height: 42px;
+  display: inline-flex; align-items: center; min-height: 44px;
   padding: .45rem .92rem; color: #fff; background: #22335c; border: 1px solid #22335c;
   border-radius: 8px; font-size: .9rem; font-weight: 670; white-space: nowrap;
 }
-.mcc-sign-in:hover:enabled { background: #30497a; border-color: #30497a; }
-.mcc-sign-in:disabled { opacity: .55; }
-.mcc-sign-in-icon { position: relative; display: inline-block; width: 17px; height: 17px; color: #8ed8c0; }
-.mcc-sign-in-icon::before, .mcc-sign-in-icon::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border: 1.6px solid currentColor; }
-.mcc-sign-in-icon::before { width: 6px; height: 6px; top: 0; border-radius: 50%; }
-.mcc-sign-in-icon::after { width: 14px; height: 7px; bottom: 0; border-radius: 7px 7px 3px 3px; }
+.mcc-site .mcc-sign-in:hover { background: #30497a; border-color: #30497a; }
 .mcc-site .mcc-demo-note { padding: 9px 14px; margin-bottom: 14px; border-left: 4px solid #36846f; background: #e2f4ee; color: #204e43; font-size: .9rem; }
-.mcc-card-body { display: flex; flex-direction: column; }
 .mcc-card-body > p { flex: 1; }
-.mcc-slots { border: 1px solid var(--hair); border-radius: 9px; padding: 12px; margin: 16px 0; min-width: 0; }
-.mcc-slots legend { font-weight: 700; }
-.mcc-slots p { color: var(--muted); font-size: .9rem; }
-.mcc-slot { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 6px; align-items: end; margin: 12px 0; }
-.mcc-slot label { display: grid; gap: 4px; font-size: .88rem; }
-.mcc-slot input, .mcc-slot select { min-width: 0; width: 100%; color: var(--ink); border: 1px solid #99a9bd; border-radius: 5px; padding: 6px 3px; background: white; }
-.mcc-slot button { justify-self: start; background: transparent; color: var(--blue); padding: 2px 0; }
-.mcc-consent { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; }
-.mcc-consent input { accent-color: var(--blue); flex: none; margin-top: 4px; width: 18px; height: 18px; }
 .mcc-profile { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 10px 12px; background: #eaf0fb; border-radius: 8px; }
 .mcc-profile img, .mcc-profile-initial { display: grid; place-items: center; flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 50%; background: #d7e1fb; color: #233f80; font-weight: 700; }
 .mcc-profile small { display: block; color: var(--muted); }
@@ -175,4 +151,4 @@
 .ma-sections button { padding: 8px 12px; border: none; background: transparent; color: #354963; border-radius: 6px; font-weight: 600; }
 .ma-sections button[aria-current] { background: #233f80; color: white; }
 @media (max-width: 460px) { .mcc-account-nav { gap: 7px; font-size: .82rem; justify-content: end; } .mcc-nav { gap: 6px; } .mcc-account-nav .mcc-staff-link { padding: 4px; font-size: .82rem; } }
-@media (max-width: 390px) { .mcc-site .mcc-sign-in { padding-inline: .65rem; gap: .45rem; font-size: .83rem; } }
+@media (max-width: 390px) { .mcc-site .mcc-sign-in { padding-inline: .65rem; font-size: .83rem; } }

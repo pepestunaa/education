@@ -1,6 +1,6 @@
 # MCC Education
 
-Portal pendaftaran Pengembangan Web Full Stack (40 kursi) dan Data Science dan AI (20 kursi). Satu NIM anggota MCC dapat memiliki satu pendaftaran aktif.
+Portal pendaftaran Full Stack Web (FS, 40 kursi) dan Data Science dan AI (AI, 20 kursi). Satu NIM anggota MCC dapat memiliki satu pendaftaran aktif.
 
 ## Menjalankan di komputer sendiri
 

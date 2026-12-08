@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Brand from "./Brand";
-import MemberDialog, { CampusProfile, readCatalog, type Catalog } from "./MemberDialog";
-import { courseDetails, courseNames, type Course } from "@/lib/courses";
+import { CampusProfile, readCatalog, type Catalog } from "./MemberAccount";
+import { courseCodes, courseDetails, courseHref, courseNames, type Course } from "@/lib/courses";
 import { describeSlot } from "@/lib/schedule";
 
 const capacity = { web: 40, ai: 20 };
@@ -29,7 +29,6 @@ function CourseArt({ course }: { course: Course }) {
 
 export default function Home() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [selected, setSelected] = useState<Course | "login" | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
   const catalogRequest = useRef(0);
@@ -50,7 +49,7 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     async function syncCatalog() {
-      if (document.visibilityState !== "visible" || signingOut.current) return;
+      if (signingOut.current) return;
       const current = ++catalogRequest.current;
       try {
         const next = await readCatalog();
@@ -63,10 +62,15 @@ export default function Home() {
       }
     }
     void syncCatalog();
-    document.addEventListener("visibilitychange", syncCatalog);
+    function refreshWhenVisible() {
+      if (document.visibilityState === "visible") void syncCatalog();
+    }
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    window.addEventListener("pageshow", refreshWhenVisible);
     return () => {
       active = false;
-      document.removeEventListener("visibilitychange", syncCatalog);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      window.removeEventListener("pageshow", refreshWhenVisible);
     };
   }, []);
   async function logout() {
@@ -88,8 +92,7 @@ export default function Home() {
       <Brand className="mcc-brand"/>
       <div className="mcc-account-nav">{catalog?.member
         ? <button type="button" className="mcc-member-link" onClick={logout} disabled={busy}>Keluar</button>
-        : <button type="button" className="mcc-sign-in" disabled={!catalog} onClick={() => setSelected("login")}>
-          <span className="mcc-sign-in-icon" aria-hidden="true"/>Masuk anggota</button>}
+        : <a href="/masuk" className="mcc-sign-in">Masuk anggota</a>}
         {catalog?.member?.isStaff && <a href="/pengurus" className="mcc-staff-link">Portal pengurus</a>}</div>
     </div></header>
     <main className="mcc-wrap mcc-main">
@@ -108,7 +111,7 @@ export default function Home() {
         <p>Setelah pendaftaran ditutup, pengurus akan menghubungi nomor {registration.contact} untuk mencocokkan waktu study group.</p>
         <p>{registration.confirmedAt ? "Komitmen kelas sudah dikonfirmasi." : "Lengkapi waktu luang dan konfirmasi komitmen kelasmu."}</p>
         {registration.availability.length > 0 && <p>Waktu luang (WIB): {registration.availability.map(describeSlot).join(", ")}</p>}
-        <button type="button" className="mcc-secondary" onClick={() => setSelected(registration.course)}>{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</button>
+        <a href={courseHref(registration.course)} className="mcc-secondary mcc-action-link">{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</a>
         <p>Jika ingin pindah kelas atau mengundurkan diri, hubungi pengurus MCC.</p></div></section>}
       <section className="mcc-course-section" aria-labelledby="mcc-courses">
         <div className="mcc-section-top"><h2 id="mcc-courses">Pilihan kelas</h2>
@@ -116,14 +119,16 @@ export default function Home() {
         <div className="mcc-cards">{courseIds.map(id => {
           const seat = catalog?.classes.find(row => row.id === id);
           const full = seat?.remaining === 0;
+          const selectable = catalog?.open && seat && !full && !registration && !loadError;
           return <article key={id} className="mcc-card">
             <CourseArt course={id} />
-            <div className="mcc-card-body"><h3>{courseNames[id]}</h3><p>{courseDetails[id]}</p>
+            <div className="mcc-card-body"><span className={"mcc-code code-" + id}>{courseCodes[id]}</span><h3>{courseNames[id]}</h3><p>{courseDetails[id]}</p>
               <div className="mcc-card-foot"><div className="mcc-seat" aria-live="polite">
                 {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : <>Kuota {capacity[id]} kursi</>}
-              </div><button type="button" className="mcc-choose" aria-label={"Pilih kelas " + courseNames[id]}
-                disabled={!catalog || !catalog.open || !seat || full || !!registration || loadError} onClick={() => setSelected(id)}>
-                {registration?.course === id ? "Terdaftar" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button></div>
+              </div>{selectable
+                ? <a href={courseHref(id)} className="mcc-choose" aria-label={"Pilih kelas " + courseNames[id]}>Pilih kelas</a>
+                : <button type="button" className="mcc-choose" disabled>
+                  {registration?.course === id ? "Terdaftar" : registration ? "Sudah memilih kelas" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button>}</div>
             </div>
           </article>;
         })}</div>
@@ -133,11 +138,5 @@ export default function Home() {
       </div></section>
     </main>
     <footer className="mcc-footer"><div className="mcc-wrap"><b>MCC Education</b><span>Muria Computer Club</span></div></footer>
-    {selected && catalog && <MemberDialog course={selected === "login" ? null : selected} catalog={catalog}
-      onCatalog={next => {
-        ++catalogRequest.current;
-        setCatalog(next);
-        setLoadError(false);
-      }} onClose={() => setSelected(null)}/>}
   </div>;
 }

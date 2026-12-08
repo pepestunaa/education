@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Brand from "../Brand";
-import MemberDialog, { CampusProfile, readCatalog, type CampusMember, type Catalog } from "../MemberDialog";
+import { CampusProfile, readCatalog, type CampusMember, type Catalog } from "../MemberAccount";
 import Membership from "./Membership";
 import Attendance from "./Attendance";
 import { describeSlot, type TimeSlot } from "@/lib/schedule";
@@ -65,7 +65,6 @@ function downloadRoster(rows: Registration[], filter: string) {
 
 export default function StaffPage() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [loginOpen, setLoginOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
   const latestCheck = useRef(0);
@@ -109,12 +108,14 @@ export default function StaffPage() {
     ++latestCheck.current;
     setSigningOut(true);
     setCatalog(null);
-    setLoginOpen(false);
     try {
       const response = await fetch("/api/anggota", { method: "DELETE" });
       if (!response.ok) throw new Error();
-      await checkSession();
-      if (switchAccount) setLoginOpen(true);
+      if (switchAccount) {
+        window.location.assign("/masuk?tujuan=pengurus");
+      } else {
+        await checkSession();
+      }
     } catch {
       setError("Belum bisa keluar dari akun kampus. Coba lagi.");
     } finally {
@@ -153,18 +154,11 @@ export default function StaffPage() {
               </div>
             </> : <>
               <p className="ma-sub">Masuk dengan akun kampus UMK yang memiliki izin pengurus.</p>
-              <button className="ma-primary" onClick={() => setLoginOpen(true)}>Masuk dengan akun kampus UMK</button>
+              <a className="ma-primary ma-login-link" href="/masuk?tujuan=pengurus">Masuk dengan akun kampus UMK</a>
             </>}
           </div>
         </section>}
     </main>
-    {loginOpen && catalog && !catalog.member && <div className="mcc-site" style={{ display: "contents" }}>
-      <MemberDialog course={null} catalog={catalog} onClose={() => setLoginOpen(false)} onCatalog={next => {
-        latestCheck.current++;
-        setCatalog(next);
-        setError("");
-      }}/>
-    </div>}
   </div>;
 }
 
