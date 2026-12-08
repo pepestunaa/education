@@ -87,6 +87,7 @@ export default function Home() {
   return <div className={catalog?.member ? "mcc-site mcc-signed-in" : "mcc-site"}>
     <header className="mcc-header"><div className="mcc-wrap mcc-nav">
       <Brand className="mcc-brand"/>
+      {catalog?.member && <CampusProfile member={catalog.member}/>}
       <div className="mcc-account-nav">{catalog?.member
         ? <button type="button" className="mcc-member-link" onClick={logout} disabled={busy}>Keluar</button>
         : <a href="/masuk" className="mcc-sign-in">Masuk anggota</a>}
@@ -98,7 +99,7 @@ export default function Home() {
         <div className="mcc-intro"><p className="mcc-org">MURIA COMPUTER CLUB</p>
           <h1 id="mcc-title">Pendaftaran<br />kelas MCC<span>.</span></h1>
           <p>Pilih satu jalur belajar dan berkembang bersama study group tetapmu selama satu semester.</p>
-        </div>{catalog?.member ? <div className="mcc-member-panel"><CampusProfile member={catalog.member}/></div> : <Blocks />}
+        </div>{!catalog?.member && <Blocks />}
       </section>
       <div className="mcc-program"><span><b>16</b> pertemuan</span><span><b>6</b> bulan</span><span>Minimal <b>1×</b> per pekan kegiatan</span></div>
       {loadError && <div className="mcc-load-error" role="alert">Data kelas belum bisa diperbarui. <button type="button" disabled={busy} onClick={refresh}>Muat ulang</button></div>}

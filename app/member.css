@@ -163,12 +163,16 @@
 .mcc-profile { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 10px 12px; background: #eaf0fb; border-radius: 8px; }
 .mcc-profile img, .mcc-profile-initial { display: grid; place-items: center; flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 50%; background: #d7e1fb; color: #233f80; font-weight: 700; }
 .mcc-profile small { display: block; color: var(--muted); }
-.mcc-signed-in .mcc-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .6fr); align-items: center; gap: 20px; padding: clamp(22px, 4vw, 42px); }
+.mcc-signed-in .mcc-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding-block: 8px; }
+.mcc-header .mcc-profile {
+  justify-self: end; min-width: 0; max-width: 100%; margin: 0; padding: 6px 10px;
+  background: #e7f4ee; border: 1px solid #c1e3d5; overflow-wrap: anywhere;
+}
+.mcc-header .mcc-profile img, .mcc-header .mcc-profile-initial { width: 36px; height: 36px; }
+.mcc-header .mcc-profile-initial { background: #cee8dc; color: #215c49; }
+.mcc-signed-in .mcc-hero { padding: clamp(22px, 4vw, 42px); }
 .mcc-signed-in .mcc-intro { width: auto; padding: 0; }
 .mcc-signed-in .mcc-intro h1 { font-size: clamp(2.25rem, 4.7vw, 3.75rem); }
-.mcc-member-panel { min-width: 0; }
-.mcc-member-panel .mcc-profile { margin: 0; background: #e7f4ee; border: 1px solid #c1e3d5; color: var(--ink); overflow-wrap: anywhere; }
-.mcc-member-panel .mcc-profile-initial { background: #cee8dc; color: #215c49; }
 .mcc-site .mcc-summary-data { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
 .mcc-summary-data > div { min-width: 0; padding: 8px 12px; border: 1px solid #c8ded3; border-radius: 8px; background: #f5faf7; }
 .mcc-summary-data dt { color: #486053; font-size: .82rem; }
@@ -181,6 +185,7 @@
 @media (max-width: 460px) { .mcc-account-nav { gap: 7px; font-size: .82rem; justify-content: end; } .mcc-nav { gap: 6px; } .mcc-account-nav .mcc-staff-link { padding: 4px; font-size: .82rem; } }
 @media (max-width: 390px) { .mcc-site .mcc-sign-in { padding-inline: .65rem; font-size: .83rem; } }
 @media (max-width: 620px) {
-  .mcc-signed-in .mcc-hero { grid-template-columns: minmax(0, 1fr); }
+  .mcc-signed-in .mcc-nav { grid-template-columns: minmax(0, 1fr) auto; }
+  .mcc-header .mcc-profile { grid-area: 2 / 1 / 3 / -1; justify-self: stretch; }
   .mcc-card-foot > .mcc-choose { width: 100%; min-height: 44px; }
 }
