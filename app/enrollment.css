@@ -1,5 +1,5 @@
 .enrollment-page {
-  width: min(720px, calc(100% - 32px));
+  width: min(760px, calc(100% - 32px));
   margin-inline: auto;
   padding-block: clamp(24px, 5vw, 56px);
 }
@@ -19,14 +19,22 @@
 .enrollment-heading {
   padding: clamp(20px, 4.5vw, 36px);
   color: #fff;
-  background: #192e58;
+  background: #192e58 radial-gradient(ellipse at top right, #34487d 0, transparent 68%);
   border-radius: 16px 16px 0 0;
 }
 
-.enrollment-heading .enrollment-code {
+.enrollment-heading-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.enrollment-code {
   display: inline-block;
   padding: 3px 10px;
-  margin-bottom: 10px;
   border-radius: 5px;
   background: #daf5ea;
   color: #174838;
@@ -34,9 +42,37 @@
   letter-spacing: .06em;
 }
 
-.enrollment-heading .enrollment-code-ai {
+.enrollment-code-ai {
   color: #693a23;
   background: #ffe8d8;
+}
+
+.enrollment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: .28rem .65rem;
+  border: 1px solid #bdf5df54;
+  border-radius: 99px;
+  color: #e0fff4;
+  background: #15574683;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.enrollment-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.enrollment-status-closed {
+  color: #ffebd7;
+  background: #7d4b3690;
+  border-color: #ffcfa164;
 }
 
 .enrollment-heading h1 {
@@ -48,6 +84,34 @@
   color: #e1e8f9;
   margin-top: 12px;
   max-width: 53ch;
+}
+
+.mcc-site .enrollment-class-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 19px;
+}
+
+.enrollment-class-info > div {
+  flex: 1 1 111px;
+  min-width: 0;
+  padding: 9px 12px;
+  background: #ffffff12;
+  border: 1px solid #d6e2ff40;
+  border-radius: 9px;
+}
+
+.enrollment-class-info dt {
+  color: #d0ddf6;
+  font-size: .81rem;
+}
+
+.enrollment-class-info dd {
+  margin: 2px 0 0;
+  color: #fff;
+  font: 650 .91rem/1.4 "IBM Plex Mono", Consolas, monospace;
+  overflow-wrap: anywhere;
 }
 
 .enrollment-panel {
@@ -81,11 +145,60 @@
 
 .enrollment-form {
   display: grid;
-  gap: 22px;
+  gap: 24px;
+}
+
+.enrollment-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #dce5f3;
+  border-radius: 10px;
+  background: #f3f6fb;
+}
+
+.enrollment-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: #4c6078;
+  font-weight: 600;
+  font-size: .875rem;
+  line-height: 1.3;
+}
+
+.enrollment-steps > li span {
+  display: grid;
+  place-content: center;
+  flex: 0 0 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #e1e9f6;
+  font: 700 .79rem/1 "IBM Plex Mono", Consolas, monospace;
+}
+
+.enrollment-steps > [aria-current="step"] {
+  background: #22365e;
+  color: #fff;
+}
+
+.enrollment-steps > [aria-current="step"] span {
+  color: #174838;
+  background: #b8ebd9;
 }
 
 .enrollment-form .enrollment-contact {
   margin: 0;
+  padding: 14px 15px;
+  border: 1px solid #dae3ef;
+  border-radius: 10px;
+  background: #f8faff;
 }
 
 .enrollment-form [type="tel"],
@@ -131,11 +244,24 @@
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
   align-items: end;
-  gap: 10px;
-  padding: 12px;
+  gap: 12px;
+  padding: 13px 15px;
   border: 1px solid #d9e1ee;
   border-radius: 9px;
   background: #f6f8fc;
+}
+
+.enrollment-slot-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  border-bottom: 1px solid #e0e8f2;
+  padding-bottom: 6px;
+  color: #354969;
+  font-size: .875rem;
+  font-weight: 690;
 }
 
 .enrollment-slot label {
@@ -153,7 +279,29 @@
 }
 
 .enrollment-remove {
-  justify-self: start;
+  min-height: 35px;
+  padding: 5px 9px;
+  border: 1px solid #e9d2cf;
+  border-radius: 7px;
+  color: #864237;
+  background: #fff;
+  font-size: .875rem;
+}
+
+.enrollment-remove:hover {
+  background: #fff0ed;
+}
+
+.enrollment-panel .enrollment-add {
+  gap: 7px;
+  color: #2a47a2;
+  border-style: dashed;
+  border-color: #bdccec;
+}
+
+.enrollment-add::before {
+  content: "+";
+  font-weight: 750;
 }
 
 .enrollment-agreement {
@@ -210,8 +358,77 @@
   gap: 8px;
 }
 
-.enrollment-review .mcc-details {
-  margin-bottom: 0;
+.mcc-site .enrollment-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 0;
+  padding: 8px;
+  border: 1px solid #cbd9eb;
+  border-radius: 12px;
+  background: #edf3fb;
+}
+
+.enrollment-summary-item {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #dbe4f0;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.enrollment-summary-item > dt {
+  margin-bottom: 4px;
+  color: #4c6078;
+  font-size: .875rem;
+}
+
+.enrollment-summary-item > dd {
+  margin: 0;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+
+.enrollment-summary-item .enrollment-code {
+  margin-right: 3px;
+  padding: 2px 6px;
+  font-size: .72rem;
+  vertical-align: 1px;
+}
+
+.enrollment-summary-time {
+  grid-column: 1 / -1;
+}
+
+.enrollment-time-list {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.enrollment-time-list li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  padding: 4px 8px;
+  border: 1px solid #cfdbef;
+  border-radius: 6px;
+  background: #fff;
+  font-size: .85rem;
+}
+
+.enrollment-time-list span {
+  color: #42597b;
+  font: 600 .79rem/1.4 "IBM Plex Mono", Consolas, monospace;
+}
+
+.enrollment-receipt .enrollment-summary {
+  margin-bottom: 18px;
 }
 
 .enrollment-review h3 {
@@ -231,14 +448,23 @@
     width: 100%;
   }
 
-  .enrollment-receipt .mcc-details,
-  .enrollment-review .mcc-details {
-    grid-template-columns: 1fr;
-    gap: 3px;
+  .enrollment-slot-header {
+    min-height: 32px;
   }
 
-  .enrollment-receipt .mcc-details dd + dt,
-  .enrollment-review .mcc-details dd + dt {
-    margin-top: 8px;
+  .enrollment-remove {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .enrollment-steps > li {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+
+  .mcc-site .enrollment-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
   }
 }

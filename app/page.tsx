@@ -87,7 +87,7 @@ export default function Home() {
     }
   }
   const registration = catalog?.registration;
-  return <div className="mcc-site">
+  return <div className={catalog?.member ? "mcc-site mcc-signed-in" : "mcc-site"}>
     <header className="mcc-header"><div className="mcc-wrap mcc-nav">
       <Brand className="mcc-brand"/>
       <div className="mcc-account-nav">{catalog?.member
@@ -101,16 +101,20 @@ export default function Home() {
         <div className="mcc-intro"><p className="mcc-org">MURIA COMPUTER CLUB</p>
           <h1 id="mcc-title">Pendaftaran<br />kelas MCC<span>.</span></h1>
           <p>Pilih satu jalur belajar dan berkembang bersama study group tetapmu selama satu semester.</p>
-        </div><Blocks />
+        </div>{catalog?.member ? <div className="mcc-member-panel"><CampusProfile member={catalog.member}/></div> : <Blocks />}
       </section>
       <div className="mcc-program"><span><b>16</b> pertemuan</span><span><b>6</b> bulan</span><span>Minimal <b>1×</b> per pekan kegiatan</span></div>
       {loadError && <div className="mcc-load-error" role="alert">Data kelas belum bisa diperbarui. <button type="button" disabled={busy} onClick={refresh}>Muat ulang</button></div>}
-      {catalog?.member && <CampusProfile member={catalog.member}/>}
       {registration && <section className="mcc-record" aria-live="polite"><div className="mcc-check" aria-hidden="true">✓</div>
         <div><h2>Kamu terdaftar di {courseNames[registration.course]}</h2>
-        <p>Setelah pendaftaran ditutup, pengurus akan menghubungi nomor {registration.contact} untuk mencocokkan waktu study group.</p>
+        <p>Setelah pendaftaran ditutup, pengurus akan menghubungimu lewat WhatsApp untuk mencocokkan jadwal study group.</p>
         <p>{registration.confirmedAt ? "Komitmen kelas sudah dikonfirmasi." : "Lengkapi waktu luang dan konfirmasi komitmen kelasmu."}</p>
-        {registration.availability.length > 0 && <p>Waktu luang (WIB): {registration.availability.map(describeSlot).join(", ")}</p>}
+        <dl className="mcc-summary-data">
+          <div><dt>WhatsApp</dt><dd>{registration.contact}</dd></div>
+          {registration.availability.length > 0 && <div><dt>Waktu luang (WIB)</dt><dd>
+            <ul>{registration.availability.map(slot => <li key={describeSlot(slot)}>{describeSlot(slot)}</li>)}</ul>
+          </dd></div>}
+        </dl>
         <a href={courseHref(registration.course)} className="mcc-secondary mcc-action-link">{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</a>
         <p>Jika ingin pindah kelas atau mengundurkan diri, hubungi pengurus MCC.</p></div></section>}
       <section className="mcc-course-section" aria-labelledby="mcc-courses">
@@ -123,9 +127,13 @@ export default function Home() {
           return <article key={id} className="mcc-card">
             <CourseArt course={id} />
             <div className="mcc-card-body"><span className={"mcc-code code-" + id}>{courseCodes[id]}</span><h3>{courseNames[id]}</h3><p>{courseDetails[id]}</p>
-              <div className="mcc-card-foot"><div className="mcc-seat" aria-live="polite">
-                {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : <>Kuota {capacity[id]} kursi</>}
-              </div>{selectable
+              <div className="mcc-seat-panel">
+                <div className="mcc-seat" aria-live="polite">
+                  {seat ? <><strong>{seat.remaining} kursi tersisa</strong><span>Kuota {seat.capacity}</span></> : <strong>Kuota {capacity[id]} kursi</strong>}
+                </div>
+                {seat && <progress value={seat.capacity - seat.remaining} max={seat.capacity} aria-label={"Kursi terisi di " + courseNames[id]}/>}
+              </div>
+              <div className="mcc-card-foot">{selectable
                 ? <a href={courseHref(id)} className="mcc-choose" aria-label={"Pilih kelas " + courseNames[id]}>Pilih kelas</a>
                 : <button type="button" className="mcc-choose" disabled>
                   {registration?.course === id ? "Terdaftar" : registration ? "Sudah memilih kelas" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button>}</div>
