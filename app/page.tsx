@@ -1,24 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-
-type Course = "web" | "ai";
-type Seat = { id: Course; capacity: number; remaining: number };
-type Registration = { id: string; memberId: string; name: string; contact: string; course: Course };
-type Catalog = { classes: Seat[]; registration: Registration | null; signedIn: boolean; open: boolean };
-type Member = Pick<Registration, "name" | "memberId" | "contact">;
+import { useEffect, useState } from "react";
+import MemberDialog, { readCatalog, type Catalog, type Course } from "./MemberDialog";
+import { describeSlot } from "@/lib/schedule";
 
 const courses = {
   web: { code: "Web/FS", title: "Web Full Stack", desc: "Bangun aplikasi web dari tampilan yang dilihat pengguna sampai logika di balik layar.", capacity: 40 },
   ai: { code: "DS/AI", title: "Data Science & AI", desc: "Jelajahi data, temukan pola, dan kenali cara kerja model kecerdasan buatan.", capacity: 20 },
 };
 const courseIds: Course[] = ["web", "ai"];
-
-async function readCatalog(): Promise<Catalog> {
-  const response = await fetch("/api/kelas", { cache: "no-store" });
-  if (!response.ok) throw new Error("Data kelas belum bisa dimuat. Coba muat ulang.");
-  return response.json() as Promise<Catalog>;
-}
 
 function Blocks() {
   return <div className="mcc-blocks" aria-hidden="true"><div className="mcc-floor" />
@@ -38,80 +28,9 @@ function CourseArt({ course }: { course: Course }) {
   </div>;
 }
 
-function Signup({ course, initialSignedIn, available, onClose, onRefresh, onSuccess }: {
-  course: Course; initialSignedIn: boolean; available: boolean; onClose: () => void;
-  onRefresh: () => Promise<void>; onSuccess: (registration: Registration) => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [member, setMember] = useState<Member>({ name: "", memberId: "", contact: "" });
-  const [review, setReview] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [authNeeded, setAuthNeeded] = useState(!initialSignedIn);
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => { element?.close(); };
-  }, []);
-  useEffect(() => { heading.current?.focus(); }, [review]);
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (busy || !available) return;
-    if (!review) { setError(""); setReview(true); return; }
-    setBusy(true); setError("");
-    try {
-      const response = await fetch("/api/registrations", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...member, course }),
-      });
-      const data = await response.json() as { error?: string; registration?: Registration };
-      if (!response.ok) {
-        if (response.status === 401) setAuthNeeded(true);
-        throw new Error(data.error || "Pendaftaran belum berhasil. Coba lagi.");
-      }
-      if (!data.registration) throw new Error("Buka ulang halaman untuk memeriksa status pendaftaranmu.");
-      onSuccess(data.registration);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Periksa koneksimu dan coba lagi.");
-      await onRefresh();
-    } finally { setBusy(false); }
-  }
-  return <dialog className="mcc-dialog" aria-labelledby="mcc-dialog-title" ref={dialog}
-    onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
-    <div className="mcc-dialog-top"><span className="mcc-code">{courses[course].code}</span>
-      <button type="button" className="mcc-close" aria-label="Tutup" disabled={busy} onClick={onClose}>×</button></div>
-    <h2 id="mcc-dialog-title" tabIndex={-1} ref={heading}>{authNeeded ? "Masuk untuk mendaftar" : review ? "Periksa pendaftaranmu" : "Daftar kelas"}</h2>
-    <p className="mcc-dialog-sub">{courses[course].title}</p>
-    {error && <p className="mcc-error" role="alert">{error}</p>}
-    {authNeeded ? <><p className="mcc-dialog-note">Gunakan akun yang sama untuk melihat kembali kelas pilihanmu.</p>
-      <a className="mcc-button" target="_top" href={"/signin-with-chatgpt?return_to=" + encodeURIComponent("/?kelas=" + course)}>Masuk dengan ChatGPT</a></> :
-      <form onSubmit={submit}>
-        {review ? <><dl className="mcc-details">
-          <dt>Nama</dt><dd>{member.name}</dd><dt>NIM</dt><dd>{member.memberId}</dd>
-          <dt>WhatsApp</dt><dd>{member.contact}</dd><dt>Kelas</dt><dd>{courses[course].title}</dd>
-        </dl><p className="mcc-dialog-note">Satu anggota dapat mengambil satu kelas. Kursimu tercatat setelah pendaftaran dikonfirmasi.</p></> :
-          <div className="mcc-fields">
-            <label>Nama lengkap<input required autoComplete="name" maxLength={100} value={member.name}
-              onChange={e => setMember({ ...member, name: e.target.value })} /></label>
-            <label>Nomor Induk Mahasiswa (NIM)<input required maxLength={32} value={member.memberId}
-              onChange={e => setMember({ ...member, memberId: e.target.value })} /></label>
-            <label>Nomor WhatsApp<input required type="tel" autoComplete="tel" maxLength={25}
-              placeholder="Contoh: 081234567890" value={member.contact}
-              onChange={e => setMember({ ...member, contact: e.target.value })} />
-              <small>Pengurus akan menghubungimu untuk pembagian study group.</small></label>
-          </div>}
-        {!available && <p className="mcc-error" role="status">Pendaftaran kelas ini sudah ditutup.</p>}
-        <div className="mcc-form-actions">{review && <button type="button" className="mcc-secondary" disabled={busy}
-          onClick={() => { setReview(false); setError(""); }}>Ubah data</button>}
-        <button className="mcc-button" disabled={busy || !available}>{busy ? "Menyimpan…" : review ? "Konfirmasi pendaftaran" : "Periksa pendaftaran"}</button></div>
-      </form>}
-  </dialog>;
-}
-
 export default function Home() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [selected, setSelected] = useState<Course | null>(null);
+  const [selected, setSelected] = useState<Course | "login" | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
   async function refresh() {
@@ -119,7 +38,6 @@ export default function Home() {
     try {
       const next = await readCatalog();
       setCatalog(next); setLoadError(false);
-      if (next.registration) setSelected(null);
     } catch { setLoadError(true); } finally { setBusy(false); }
   }
   useEffect(() => {
@@ -127,20 +45,25 @@ export default function Home() {
     readCatalog().then(next => {
       if (!active) return;
       setCatalog(next);
-      const requested = new URLSearchParams(window.location.search).get("kelas");
-      if (courseIds.includes(requested as Course) && next.signedIn && !next.registration && next.open &&
-          next.classes.some(c => c.id === requested && c.remaining > 0)) {
-        setSelected(requested as Course);
-        history.replaceState(null, "", window.location.pathname);
-      }
     }).catch(() => { if (active) setLoadError(true); });
     return () => { active = false; };
   }, []);
+  async function logout() {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/anggota", { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      setCatalog(current => current && ({ ...current, member: null, registration: null }));
+    } catch { setLoadError(true); } finally { setBusy(false); }
+  }
   const registration = catalog?.registration;
   return <div className="mcc-site">
     <header className="mcc-header"><div className="mcc-wrap mcc-nav">
       <a href="/" className="mcc-brand" aria-label="MCC Education, beranda"><span className="mcc-mark" aria-hidden="true"><b /><i /></span><strong>MCC<span> Education</span></strong></a>
-      <a href="/pengurus" className="mcc-staff-link">Portal pengurus</a>
+      <div className="mcc-account-nav">{catalog?.member
+        ? <button type="button" className="mcc-member-link" onClick={logout} disabled={busy}>Keluar</button>
+        : <button type="button" className="mcc-member-link" disabled={!catalog} onClick={() => setSelected("login")}>Masuk anggota</button>}
+        <a href="/pengurus" className="mcc-staff-link">Portal pengurus</a></div>
     </div></header>
     <main className="mcc-wrap mcc-main">
       <section className="mcc-hero" aria-labelledby="mcc-title">
@@ -155,6 +78,9 @@ export default function Home() {
         <div><h2>Kamu terdaftar di {courses[registration.course].title}</h2>
         <p>{registration.name} · NIM {registration.memberId}</p>
         <p>Setelah pendaftaran ditutup, pengurus akan menghubungi nomor {registration.contact} untuk mencocokkan waktu study group.</p>
+        <p>{registration.confirmedAt ? "Komitmen kehadiran sudah dikonfirmasi." : "Lengkapi pilihan waktu dan konfirmasi komitmen kehadiranmu."}</p>
+        {registration.availability.length > 0 && <p>Waktu luang (WIB): {registration.availability.map(describeSlot).join(", ")}</p>}
+        <button type="button" className="mcc-secondary" onClick={() => setSelected(registration.course)}>{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</button>
         <p>Jika ingin pindah kelas atau mengundurkan diri, hubungi pengurus MCC.</p></div></section>}
       <section className="mcc-course-section" aria-labelledby="mcc-courses">
         <div className="mcc-section-top"><h2 id="mcc-courses">Pilihan kelas</h2>
@@ -173,19 +99,13 @@ export default function Home() {
             </div>
           </article>;
         })}</div>
-        {catalog && !catalog.signedIn && <p className="mcc-returning">Sudah mendaftar? <a href="/signin-with-chatgpt?return_to=/" target="_top">Masuk untuk melihat kelasmu</a>.</p>}
       </section>
       <section className="mcc-group"><div className="mcc-people" aria-hidden="true"><i /><i /><i /></div><div>
         <h2>Setelah memilih kelas</h2><p>Pengurus akan mencocokkan waktu luangmu dengan pendamping dan anggota lain. Study group-mu tetap sampai akhir semester, dengan jadwal dan kegiatan yang kalian sepakati bersama.</p>
       </div></section>
     </main>
     <footer className="mcc-footer"><div className="mcc-wrap"><b>MCC Education</b><span>Muria Computer Club</span></div></footer>
-    {selected && catalog && <Signup key={selected} course={selected} initialSignedIn={catalog.signedIn}
-      available={catalog.open && catalog.classes.some(c => c.id === selected && c.remaining > 0)} onClose={() => setSelected(null)}
-      onRefresh={refresh} onSuccess={record => {
-        setSelected(null); setCatalog({ ...catalog, registration: record,
-          classes: catalog.classes.map(c => c.id === record.course ? { ...c, remaining: Math.max(0, c.remaining - 1) } : c) });
-        void refresh();
-      }}/>}
+    {selected && catalog && <MemberDialog course={selected === "login" ? null : selected} catalog={catalog}
+      onCatalog={setCatalog} onClose={() => setSelected(null)}/>}
   </div>;
 }

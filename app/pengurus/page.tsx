@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Membership from "./Membership";
+import Attendance from "./Attendance";
+import { describeSlot, type TimeSlot } from "@/lib/schedule";
 
 type Course = "web" | "ai";
 type Registration = {
@@ -9,6 +12,8 @@ type Registration = {
   name: string;
   contact: string;
   course: Course;
+  availability: TimeSlot[];
+  confirmedAt: string | null;
 };
 type Recap = {
   classes: { id: Course; capacity: number; remaining: number }[];
@@ -40,8 +45,8 @@ async function staffRequest(key: string, method = "GET", change?: Change) {
 
 function downloadRoster(rows: Registration[], filter: string) {
   const table = [
-    ["NIM", "Nama", "WhatsApp", "Kelas"],
-    ...rows.map((row) => [row.memberId, row.name, row.contact, titles[row.course]]),
+    ["NIM", "Nama", "WhatsApp", "Kelas", "Waktu luang (WIB)", "Konfirmasi komitmen (UTC)"],
+    ...rows.map((row) => [row.memberId, row.name, row.contact, titles[row.course], row.availability.map(describeSlot).join(", "), row.confirmedAt || "Belum dikonfirmasi"]),
   ];
   const csv = table.map((row) => row.map((value) => {
     const safe = /^\s*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
@@ -56,6 +61,7 @@ function downloadRoster(rows: Registration[], filter: string) {
 }
 
 export default function StaffPage() {
+  const [section, setSection] = useState<"rekap" | "anggota" | "presensi">("rekap");
   const [key, setKey] = useState("");
   const [recap, setRecap] = useState<Recap | null>(null);
   const [filter, setFilter] = useState<"semua" | Course>("semua");
@@ -95,6 +101,7 @@ export default function StaffPage() {
   }
 
   function logout() {
+    setSection("rekap");
     setRecap(null);
     setKey("");
     setFilter("semua");
@@ -141,7 +148,7 @@ export default function StaffPage() {
           <p className="ma-kicker">MCC Education</p>
           <h1>Ruang pengurus</h1>
           <p className="ma-sub">Masuk untuk melihat kuota kelas dan mengelola pendaftaran anggota.</p>
-          <form onSubmit={login}>
+          <form method="post" onSubmit={login}>
             <label htmlFor="staff-key">Kunci akses pengurus</label>
             <input id="staff-key" type="password" name="key" autoComplete="current-password" required/>
             {error && <p className="ma-error" role="alert">{error}</p>}
@@ -149,7 +156,13 @@ export default function StaffPage() {
           </form>
         </div>
       </section> : <>
-        <header className="ma-heading"><p className="ma-kicker">Ruang pengurus</p><h1>Rekap pendaftaran</h1></header>
+        <header className="ma-heading"><p className="ma-kicker">MCC Education</p><h1>Ruang pengurus</h1></header>
+        <nav className="ma-sections" aria-label="Bagian portal pengurus">
+          {(["rekap", "anggota", "presensi"] as const).map(id => <button key={id} type="button" disabled={busy}
+            aria-current={id === section ? "page" : undefined} onClick={() => setSection(id)}>
+            {{ rekap: "Rekap pendaftaran", anggota: "Anggota MCC", presensi: "Presensi" }[id]}</button>)}
+        </nav>
+        <div hidden={section !== "rekap"}>
         <section className="ma-summary" aria-label="Ringkasan kelas">
           {recap.classes.map(({ id, remaining, capacity }) => <div className={`ma-meter ma-${id}`} key={id}>
             <h2>{titles[id]}</h2>
@@ -182,12 +195,13 @@ export default function StaffPage() {
           {!recap.open && rows.length > 0 && <p className="ma-status-hint">Buka kembali pendaftaran untuk memindahkan atau membatalkan peserta.</p>}
           {rows.length === 0 ? <p className="ma-empty">Belum ada peserta terdaftar{filter !== "semua" && ` di kelas ${titles[filter]}`}.</p> :
           <div className="ma-scroll">
-            <table aria-label="Peserta terdaftar"><thead><tr><th scope="col">Nama / NIM</th><th scope="col">WhatsApp</th><th scope="col">Kelas</th><th scope="col">Tindakan</th></tr></thead>
+            <table aria-label="Peserta terdaftar"><thead><tr><th scope="col">Nama / NIM</th><th scope="col">WhatsApp</th><th scope="col">Kelas</th><th scope="col">Waktu dan komitmen</th><th scope="col">Tindakan</th></tr></thead>
               <tbody>{rows.map((row) => {
                 const target = row.course === "web" ? "ai" : "web";
                 return <tr key={row.id}>
                   <th scope="row"><span>{row.name}</span><small>{row.memberId}</small></th>
                   <td>{row.contact}</td><td><span className={`ma-course ma-${row.course}`}>{titles[row.course]}</span></td>
+                  <td>{row.availability.length ? row.availability.map(describeSlot).join(", ") + " WIB" : "Belum diisi"}<small>{row.confirmedAt ? "Sudah dikonfirmasi" : "Menunggu konfirmasi"}</small></td>
                   <td className="ma-actions"><button disabled={busy || stale || !recap.open || !capacities[target]} aria-label={`Pindahkan ${row.name} ke ${titles[target]}`}
                     title={capacities[target] ? undefined : "Kelas tujuan penuh"}
                     onClick={() => void update("PATCH", { id: row.id, course: target }, `Pindahkan ${row.name} dari ${titles[row.course]} ke ${titles[target]}?`, "Peserta berhasil dipindahkan.")}>
@@ -199,6 +213,9 @@ export default function StaffPage() {
             </table>
           </div>}
         </section>
+        </div>
+        <div hidden={section !== "anggota"}><Membership accessKey={key}/></div>
+        {section === "presensi" && <Attendance accessKey={key} registrations={recap.registrations}/>}
       </>}
     </main>
   </div>;

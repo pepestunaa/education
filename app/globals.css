@@ -1,5 +1,7 @@
 @import "./member.css";
 @import "./pengurus/admin.css";
+@import "./pengurus/membership.css";
+@import "./pengurus/attendance.css";
 
 :root {
   color-scheme: light;

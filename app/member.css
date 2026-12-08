@@ -147,3 +147,19 @@
   .mcc-open { font-size: .8rem; }
   .mcc-dialog { padding: 18px; }
 }
+
+.mcc-account-nav, .ma-sections { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mcc-member-link { color: var(--blue); background: transparent; border: 0; font-weight: 650; padding: 6px 3px; }
+.mcc-slots { border: 1px solid var(--hair); border-radius: 9px; padding: 12px; margin: 16px 0; min-width: 0; }
+.mcc-slots legend { font-weight: 700; }
+.mcc-slots p { color: var(--muted); font-size: .9rem; }
+.mcc-slot { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 6px; align-items: end; margin: 12px 0; }
+.mcc-slot label { display: grid; gap: 4px; font-size: .88rem; }
+.mcc-slot input, .mcc-slot select { min-width: 0; width: 100%; color: var(--ink); border: 1px solid #99a9bd; border-radius: 5px; padding: 6px 3px; background: white; }
+.mcc-slot button { justify-self: start; background: transparent; color: var(--blue); padding: 2px 0; }
+.mcc-consent { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; }
+.mcc-consent input { accent-color: var(--blue); flex: none; margin-top: 4px; width: 18px; height: 18px; }
+.ma-sections { margin: 12px 0 24px; padding-bottom: 8px; border-bottom: 1px solid #becbda; gap: 4px; }
+.ma-sections button { padding: 8px 12px; border: none; background: transparent; color: #354963; border-radius: 6px; font-weight: 600; }
+.ma-sections button[aria-current] { background: #233f80; color: white; }
+@media (max-width: 460px) { .mcc-account-nav { gap: 7px; font-size: .82rem; justify-content: end; } .mcc-nav { gap: 6px; } .mcc-account-nav .mcc-staff-link { padding: 4px; font-size: .82rem; } }
