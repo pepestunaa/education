@@ -1,0 +1,149 @@
+.mcc-site {
+  --ink: #142444;
+  --muted: #4c6078;
+  --blue: #284ab8;
+  --hair: #ccd7e5;
+  min-height: 100vh;
+  color: var(--ink);
+  background: #f3f6fa;
+  font: 1rem/1.55 "DM Sans", "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
+}
+.mcc-site *, .mcc-site *::before, .mcc-site *::after { box-sizing: border-box; }
+.mcc-site h1, .mcc-site h2, .mcc-site h3, .mcc-site p, .mcc-site dl { margin: 0; }
+.mcc-site a { color: inherit; text-decoration: none; }
+.mcc-site button, .mcc-site input { font: inherit; }
+.mcc-site button, .mcc-site a { -webkit-tap-highlight-color: transparent; }
+.mcc-site button:enabled { cursor: pointer; }
+.mcc-site :focus-visible { outline: 3px solid #4264ec; outline-offset: 4px; }
+.mcc-wrap { width: min(1080px, calc(100% - 64px)); margin-inline: auto; }
+.mcc-header { border-bottom: 1px solid var(--hair); background: white; }
+.mcc-nav, .mcc-section-top, .mcc-card-foot, .mcc-dialog-top, .mcc-footer > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.mcc-nav { min-height: 72px; }
+.mcc-brand { display: inline-flex; gap: 11px; align-items: center; font-size: 1.15rem; letter-spacing: -.045em; }
+.mcc-brand strong { font-weight: 780; }
+.mcc-brand strong span { font-weight: 500; }
+.mcc-mark { width: 32px; height: 32px; display: grid; place-content: center; background: var(--blue); border-radius: 8px; }
+.mcc-mark b, .mcc-mark i { display: block; background: #fff; width: 19px; height: 9px; clip-path: polygon(0 100%,0 48%,50% 0,100% 48%,100% 100%,50% 52%); }
+.mcc-mark i { margin-top: -1px; background: #b5c7ff; }
+.mcc-staff-link { font-weight: 600; font-size: .9rem; border: 1px solid var(--hair); padding: .4rem .85rem; border-radius: 6px; background: #fff; }
+.mcc-staff-link:hover { background: #edf2ff; border-color: #9eafd7; }
+.mcc-main { padding-top: 32px; padding-bottom: 52px; }
+.mcc-hero { position: relative; isolation: isolate; background: #192e58; color: #fff; overflow: hidden; border-radius: 16px 16px 0 0; }
+.mcc-intro { padding: clamp(28px,4.6vw,56px); position: relative; z-index: 2; width: 65%; }
+.mcc-intro .mcc-org { color: #b9cafa; font: 650 .8rem/1.5 "IBM Plex Mono",Consolas,monospace; letter-spacing: .115em; }
+.mcc-intro h1 { font-family: "Barlow", "Segoe UI", Arial, sans-serif; font-size: clamp(2.65rem, 5.4vw, 4.85rem); font-weight: 690; line-height: .99; letter-spacing: -.058em; margin: 17px 0 16px; }
+.mcc-intro h1 span { color: #ffb585; }
+.mcc-intro > p:last-child { font-size: 1.03rem; line-height: 1.55; max-width: 410px; color: #e1e8f9; }
+.mcc-blocks { position: absolute; z-index: 0; inset: 0 0 0 54%; display: grid; place-items: center; overflow: hidden; }
+.mcc-floor { position: absolute; width: 165%; height: 168%; left: -24%; top: 11%; transform: rotateX(56deg) rotateZ(-38deg); background-image: linear-gradient(to right,#7094ef35 1px,transparent 1px),linear-gradient(#7094ef35 1px,transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(ellipse, black 12%, transparent 72%); }
+.mcc-tower { position: relative; width: 258px; height: 235px; transform: translateY(-4px); filter: drop-shadow(0 16px 17px #0d17344d); }
+.mcc-cube { --top: #abbfff; --left: #6889f1; --right: #4065cd; position: absolute; height: 103px; width: 113px; }
+.mcc-cube > * { position: absolute; inset: 0; background: var(--top); clip-path: polygon(50% 0,100% 28%,50% 57%,0 28%); }
+.mcc-cube > span { background: var(--left); clip-path: polygon(0 28%,50% 56%,50% 100%,0 72%); }
+.mcc-cube > em { background: var(--right); clip-path: polygon(50% 56%,100% 28%,100% 72%,50% 100%); }
+.cube-left { left: 16px; top: 87px; }
+.cube-back { left: 73px; top: 58px; }
+.cube-right { left: 129px; top: 87px; }
+.cube-front { left: 73px; top: 116px; }
+.cube-top { left: 73px; top: 12px; --top: #ffceac; --left: #ffb580; --right: #de835d; }
+.mcc-program { display: flex; flex-wrap: wrap; background: #e1eafa; border: 1px solid #c9d7ed; border-top: 0; border-radius: 0 0 16px 16px; padding: 13px clamp(20px,4.6vw,56px); }
+.mcc-program span { font-size: .9rem; color: #364c69; }
+.mcc-program span + span { border-left: 1px solid #abbcd6; padding-left: 21px; margin-left: 21px; }
+.mcc-program b { font-weight: 700; color: #213657; }
+.mcc-course-section { margin-top: 39px; }
+.mcc-section-top { margin-bottom: 17px; }
+.mcc-section-top h2, .mcc-record h2, .mcc-group h2, .mcc-dialog h2 { font-weight: 690; letter-spacing: -.043em; line-height: 1.18; }
+.mcc-section-top h2 { font-size: clamp(1.65rem,2.5vw,2.15rem); }
+.mcc-open { display: inline-flex; gap: 7px; align-items: center; font-size: .85rem; font-weight: 550; color: #236451; }
+.mcc-open::before { content: ""; width: 7px; height: 7px; background: #2b8a6a; border-radius: 50%; }
+.mcc-open.closed { color: #79503a; }
+.mcc-open.closed::before { background: #a46140; }
+.mcc-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.mcc-card { display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: 13px; background: white; overflow: hidden; }
+.mcc-course-art { position: relative; overflow: hidden; height: 100px; border-bottom: 1px solid #c5d2e8; }
+.art-web { background-color: #dbe6ff; background-image: repeating-linear-gradient(0deg,transparent 0 16px,#a9bfee69 16px 17px),repeating-linear-gradient(90deg,transparent 0 16px,#a9bfee69 16px 17px); }
+.art-ai { background-color: #ffeee3; border-color: #ebd2c1; background-image: radial-gradient(#ceab925e .95px,transparent 1.3px); background-size: 8px 8px; }
+.mcc-browser { position: absolute; width: 130px; height: 82px; left: calc(50% - 66px); top: 18px; transform: rotate(-7deg) skewX(2deg); background: #f3f7ff; border: 2px solid #4465a9; border-radius: 7px; box-shadow: 6px 6px 0 #94aae3, 7px 7px 0 #4465a9; }
+.mcc-browser::before { display: block; content: ""; height: 14px; border-bottom: 2px solid #4465a9; background: #b1c9fb; border-radius: 4px 4px 0 0; }
+.mcc-browser i { position: absolute; top: 4px; left: 7px; width: 4px; height: 4px; border-radius: 50%; background: #4c69a6; box-shadow: 7px 0 #4c69a6,14px 0 #4c69a6; }
+.mcc-browser b { position: absolute; left: 14px; top: 24px; font: 700 1.9rem/1.25 Consolas,monospace; color: #395caa; }
+.mcc-browser em { position: absolute; width: 24px; height: 4px; right: 13px; top: 34px; background: #a7bae2; box-shadow: 0 9px #a7bae2; }
+.mcc-chart { position: absolute; display: flex; align-items: end; gap: 5px; border-bottom: 2px solid #915940; padding: 0 10px 4px; transform: rotate(-5deg); left: calc(50% - 75px); bottom: 7px; }
+.mcc-chart i { display: block; width: 14px; border: 1.5px solid #a6694a; background: #f4ad7e; box-shadow: 3px 0 #ca855f; border-radius: 2px 2px 0 0; }
+.mcc-chart i:nth-child(3n + 1) { background: #ffcfab; }
+.mcc-card-body { padding: 20px 24px; flex: 1; display: flex; align-items: start; flex-direction: column; }
+.mcc-code { display: inline-block; color: #34528b; font: 650 .81rem/1.4 "IBM Plex Mono",Consolas,monospace; letter-spacing: .025em; }
+.code-ai { color: #995732; }
+.mcc-card h3 { font-size: 1.56rem; font-weight: 690; letter-spacing: -.045em; margin: 3px 0 6px; line-height: 1.25; }
+.mcc-card-body > p, .mcc-group p, .mcc-record p, .mcc-dialog-note { color: var(--muted); }
+.mcc-card-body > p { font-size: 1rem; line-height: 1.51; padding-bottom: 18px; }
+.mcc-card-foot { margin-top: auto; padding-top: 15px; border-top: 1px solid #dee5ee; width: 100%; }
+.mcc-seat { font-size: .89rem; color: #52617a; }
+.mcc-seat strong { color: var(--ink); font-size: 1rem; }
+.mcc-choose, .mcc-button, .mcc-secondary { display: inline-flex; justify-content: center; align-items: center; border: 1px solid transparent; border-radius: 6px; padding: .52rem .94rem; font-weight: 620; }
+.mcc-choose, .mcc-button, .mcc-site a.mcc-button { background: var(--blue); color: #fff; }
+.mcc-choose:hover:enabled, .mcc-button:hover:enabled, .mcc-site a.mcc-button:hover { background: #1f3994; }
+.mcc-secondary { background: white; border-color: var(--hair); color: var(--ink); }
+.mcc-site button:disabled { color: #465671; background: #e3e9f2; cursor: default; }
+.mcc-group, .mcc-record { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border-radius: 12px; }
+.mcc-group { margin-top: 22px; background: #e8edf5; }
+.mcc-group h2 { font-size: 1.15rem; margin-bottom: 4px; }
+.mcc-group p, .mcc-record p { font-size: .97rem; }
+.mcc-people { flex: 0 0 34px; display: flex; align-items: end; justify-content: center; height: 30px; color: #526887; padding-bottom: 3px; }
+.mcc-people i { position: relative; width: 10px; height: 8px; border-radius: 6px 6px 1px 1px; background: currentColor; }
+.mcc-people i::before { position: absolute; content: ""; top: -6px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mcc-people i:nth-child(2) { width: 12px; height: 12px; }
+.mcc-people i:nth-child(2)::before { width: 8px; height: 8px; top: -8px; }
+.mcc-record { margin-top: 24px; background: #e8f3ed; border: 1px solid #bfd9cc; }
+.mcc-record h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.mcc-record p + p { margin-top: 5px; }
+.mcc-check { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 50%; background: #236650; color: #fff; font-weight: 700; }
+.mcc-footer { border-top: 1px solid var(--hair); }
+.mcc-footer > div { min-height: 64px; font-size: .87rem; color: var(--muted); }
+.mcc-footer b { color: var(--ink); font-weight: 620; }
+.mcc-load-error, .mcc-error { padding: 10px 12px; color: #7c3330; background: #ffefeb; border-radius: 6px; }
+.mcc-load-error { margin-top: 20px; }
+.mcc-load-error button { text-decoration: underline; font-weight: 650; padding-inline: 4px; }
+.mcc-dialog { width: min(455px, calc(100% - 28px)); max-height: calc(100dvh - 30px); overflow: auto; margin: auto; border: 1px solid var(--hair); border-radius: 14px; padding: 24px; color: var(--ink); background: #fff; box-shadow: 0 24px 100px #15294a38; }
+.mcc-dialog::backdrop { background: #122443aa; }
+.mcc-dialog h2 { font-size: 1.7rem; margin: 10px 0 3px; }
+.mcc-dialog-sub { color: var(--muted); }
+.mcc-close { line-height: 1; color: var(--muted); background: #f1f4f9; width: 34px; height: 34px; border-radius: 6px; font-size: 1.4rem !important; }
+.mcc-fields { display: grid; gap: 13px; margin: 20px 0; }
+.mcc-fields label { display: grid; gap: 5px; font-weight: 600; }
+.mcc-fields input { width: 100%; padding: .52rem .65rem; border: 1px solid #99a9bd; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 400; }
+.mcc-fields small { font-size: .84rem; color: var(--muted); font-weight: 400; }
+.mcc-site .mcc-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; background: #f1f5fa; border-radius: 8px; padding: 14px; margin: 18px 0; }
+.mcc-details dt { color: var(--muted); }
+.mcc-site .mcc-returning { margin-top: 14px; color: var(--muted); font-size: .9rem; }
+.mcc-returning a { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
+.mcc-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.mcc-dialog .mcc-dialog-note, .mcc-dialog .mcc-error { margin: 16px 0; }
+.mcc-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+@media (max-width: 720px) {
+  .mcc-wrap { width: calc(100% - 32px); }
+  .mcc-nav { min-height: 60px; }
+  .mcc-main { padding-top: 18px; }
+  .mcc-tower { transform: scale(.8); }
+  .mcc-cards { gap: 14px; }
+  .mcc-card-body { padding: 16px; }
+  .mcc-card-foot { flex-wrap: wrap; gap: 10px; }
+}
+@media (max-width: 560px) {
+  .mcc-intro { width: 100%; padding: 27px 22px 22px; }
+  .mcc-intro h1 { font-size: clamp(2.55rem,10vw,3.1rem); }
+  .mcc-intro > p:last-child { max-width: 100%; font-size: .98rem; }
+  .mcc-blocks { inset: 8px -38px auto auto; width: 47%; height: 126px; }
+  .mcc-tower { transform: scale(.44); position: absolute; }
+  .mcc-program { padding: 10px 14px; gap: 4px 12px; }
+  .mcc-program span { font-size: .82rem; }
+  .mcc-program span + span { padding-left: 0; margin-left: 0; border: 0; }
+  .mcc-course-section { margin-top: 28px; }
+  .mcc-cards { grid-template-columns: 1fr; }
+  .mcc-course-art { height: 86px; }
+  .mcc-record, .mcc-group { padding: 16px; gap: 10px; }
+  .mcc-section-top { gap: 8px; }
+  .mcc-open { font-size: .8rem; }
+  .mcc-dialog { padding: 18px; }
+}

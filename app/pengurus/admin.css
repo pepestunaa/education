@@ -1,0 +1,100 @@
+.mcc-admin {
+  --ma-ink: #142846;
+  --ma-dim: #485a70;
+  --ma-blue: #284bc6;
+  --ma-rule: #cbd5e1;
+  --ma-paper: #fff;
+  min-height: 100vh;
+  background: #edf2f8;
+  color: var(--ma-ink);
+  color-scheme: light;
+  font: 1rem/1.5 "DM Sans", "Segoe UI", sans-serif;
+}
+.mcc-admin * { box-sizing: border-box; }
+.mcc-admin :is(h1, h2, p) { margin: 0; }
+.mcc-admin button, .mcc-admin input { font: inherit; }
+.mcc-admin button { cursor: pointer; }
+.mcc-admin button:disabled { cursor: default; opacity: .55; }
+.mcc-admin :is(a, button, input):focus-visible { outline: 3px solid #3c70ed; outline-offset: 3px; }
+.ma-nav { background: var(--ma-paper); border-bottom: 1px solid var(--ma-rule); }
+.ma-bar, .ma-main { max-width: 76rem; padding-inline: clamp(1rem, 5vw, 4.25rem); margin-inline: auto; }
+.ma-bar, .ma-navlinks, .ma-brand, .ma-controls, .ma-filters, .ma-roster-top { display: flex; align-items: center; gap: 1rem; }
+.ma-bar { min-height: 4.75rem; justify-content: space-between; }
+.ma-brand, .ma-navlinks a { color: inherit; text-decoration: none; }
+.ma-brand { gap: .65rem; font-size: 1.1rem; font-weight: 750; letter-spacing: -.035em; }
+.ma-emblem { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .35rem; background: var(--ma-blue); color: white; font: 800 1.35rem/1 monospace; }
+.ma-navlinks { font-size: .92rem; }
+.ma-navlinks a:hover { text-decoration: underline; }
+.ma-main { padding-block: clamp(2.25rem, 7vw, 5.5rem); }
+.ma-kicker { font: 600 .84rem/1.5 "IBM Plex Mono", Consolas, monospace; letter-spacing: .06em; color: var(--ma-blue); }
+.mcc-admin h1 { font-size: clamp(2.1rem, 5.2vw, 4.2rem); font-weight: 690; letter-spacing: -.06em; line-height: 1.08; margin-block: .4rem 1.1rem; }
+.mcc-admin h2 { font-size: 1.25rem; font-weight: 680; letter-spacing: -.035em; }
+.mcc-admin .ma-quiet, .mcc-admin .ma-light, .mcc-admin .ma-primary {
+  border-radius: .5rem; padding: .63rem 1rem; min-height: 2.6rem; font-size: .93rem; font-weight: 650; line-height: 1.25;
+}
+.mcc-admin .ma-quiet { border: 1px solid var(--ma-rule); background: transparent; }
+.mcc-admin .ma-light { border: 1px solid #aebccc; background: var(--ma-paper); color: var(--ma-ink); }
+.mcc-admin .ma-primary { border: 1px solid var(--ma-blue); background: var(--ma-blue); color: #fff; }
+.mcc-admin :is(.ma-light, .ma-quiet):hover:enabled { background: #eaf0fa; }
+.mcc-admin .ma-primary:hover:enabled { background: #203ca3; }
+.ma-login { max-width: 33rem; margin: clamp(0rem, 3vw, 2.75rem) auto; background: white; border: 1px solid var(--ma-rule); overflow: hidden; border-radius: .9rem; }
+.ma-login-band { display: flex; height: .6rem; background: var(--ma-blue); }
+.ma-login-band i:nth-child(1) { flex: 2; background: var(--ma-ink); }
+.ma-login-band i:nth-child(2) { flex: 4; }
+.ma-login-band i:nth-child(3) { flex: 1; background: #f4b88c; }
+.ma-login-body { padding: clamp(1.5rem, 5vw, 3.2rem); }
+.ma-login h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+.ma-sub { color: var(--ma-dim); }
+.ma-login form { display: grid; gap: .65rem; margin-top: 2rem; }
+.ma-login label { font-weight: 630; }
+.ma-login input { width: 100%; border: 1px solid #94a4b9; border-radius: .45rem; padding: .72rem .8rem; background: #fafcfe; color: var(--ma-ink); }
+.ma-login .ma-primary { margin-top: .55rem; }
+.ma-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-block: 2rem; }
+.ma-meter, .ma-switch, .ma-roster { border: 1px solid var(--ma-rule); border-radius: .85rem; background: var(--ma-paper); }
+.ma-meter, .ma-switch { padding: 1.3rem; }
+.ma-meter p { padding-top: .7rem; color: var(--ma-dim); }
+.ma-meter strong { font-size: 2rem; letter-spacing: -.07em; line-height: 1; color: var(--ma-ink); }
+.ma-meter progress { display: block; width: 100%; height: .5rem; margin-block: .9rem .35rem; border: 0; border-radius: .25rem; overflow: hidden; background: #e4eaf2; }
+.ma-meter progress::-webkit-progress-bar { background: #e4eaf2; }
+.ma-meter progress::-webkit-progress-value { background: var(--ma-accent); }
+.ma-meter progress::-moz-progress-bar { background: var(--ma-accent); }
+.ma-meter.ma-web { --ma-accent: #3555d0; }
+.ma-meter.ma-ai { --ma-accent: #c17546; }
+.ma-meter span { font-size: .88rem; color: var(--ma-dim); }
+.ma-switch { background: var(--ma-ink); color: #fff; border-color: var(--ma-ink); }
+.ma-switch h2 { color: #c9d8ec; font-size: 1rem; }
+.ma-switch p { margin-block: .4rem 1rem; font-size: 1.45rem; font-weight: 650; letter-spacing: -.04em; }
+.ma-roster { padding: clamp(1rem, 3vw, 1.75rem); }
+.ma-roster-top { justify-content: space-between; flex-wrap: wrap; }
+.ma-roster-top h2 { font-size: 1.55rem; }
+.ma-controls { gap: .55rem; }
+.ma-filters { gap: .35rem; margin-block: 1.3rem 1rem; flex-wrap: wrap; }
+.ma-filters button { border: 1px solid var(--ma-rule); background: white; padding: .4rem .85rem; border-radius: 1rem; color: var(--ma-dim); font-size: .9rem; }
+.ma-filters button[aria-pressed="true"] { background: #e8efff; color: #243d9e; border-color: #aabce7; }
+.ma-empty { text-align: center; padding: 2.5rem 1rem; border-top: 1px solid var(--ma-rule); color: var(--ma-dim); }
+.ma-scroll { overflow-x: auto; }
+.ma-roster .ma-status-hint { margin-bottom: 1rem; color: var(--ma-dim); font-size: .94rem; }
+.ma-roster table { width: 100%; border-collapse: collapse; font-size: .95rem; text-align: left; }
+.ma-roster td, .ma-roster th { padding: .8rem .5rem; vertical-align: middle; text-align: left; border-top: 1px solid var(--ma-rule); }
+.ma-roster thead th { font-size: .84rem; color: var(--ma-dim); background: #f3f6fb; }
+.ma-roster tbody th { font-weight: 650; overflow-wrap: anywhere; min-width: 8rem; }
+.ma-roster small { display: block; font: .82rem/1.5 "IBM Plex Mono", Consolas, monospace; color: var(--ma-dim); }
+.ma-course { display: inline-block; padding: .15rem .45rem; border-radius: .3rem; font-weight: 670; white-space: nowrap; }
+.ma-course.ma-web { color: #203888; background: #e7edff; }
+.ma-course.ma-ai { color: #764425; background: #fcede2; }
+.ma-actions button { background: none; border: 0; text-align: left; padding: .45rem .5rem .45rem 0; text-decoration: underline; text-underline-offset: .18em; color: var(--ma-blue); }
+.ma-actions button.ma-danger { color: #99423c; }
+.mcc-admin .ma-error, .mcc-admin .ma-success { padding: .75rem 1rem; margin-block: .5rem 1rem; border-radius: .4rem; }
+.mcc-admin .ma-error { background: #fff0eb; color: #882f23; }
+.mcc-admin .ma-success { background: #e4f5ed; color: #15553b; }
+@media (max-width: 44rem) {
+  .ma-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ma-switch { grid-column: 1 / -1; }
+  .ma-meter, .ma-switch { padding: 1rem; }
+  .ma-bar, .ma-navlinks { gap: .5rem; flex-wrap: wrap; }
+  .ma-bar { padding-block: .6rem; }
+  .ma-navlinks { font-size: .84rem; }
+  .ma-brand { font-size: 1rem; }
+  .ma-navlinks .ma-quiet { padding-inline: .5rem; }
+  .ma-roster td:nth-child(2) { white-space: nowrap; }
+}

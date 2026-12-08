@@ -1,0 +1,16 @@
+@import "./member.css";
+@import "./pengurus/admin.css";
+
+:root {
+  color-scheme: light;
+  color: #182b45;
+  background: #f3f6fa;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #2a61cd; outline-offset: 3px; }
