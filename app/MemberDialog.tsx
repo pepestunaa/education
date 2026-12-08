@@ -5,10 +5,11 @@ import { days, describeSlot, parseAvailability, type TimeSlot } from "@/lib/sche
 
 export type Course = "web" | "ai";
 export type Member = { memberId: string; name: string };
+export type CampusMember = Member & { photoUrl: string | null };
 export type Registration = Member & { id: string; course: Course; contact: string; availability: TimeSlot[]; confirmedAt: string | null };
 export type Catalog = {
   classes: { id: Course; capacity: number; remaining: number }[];
-  member: Member | null;
+  member: CampusMember | null;
   registration: Registration | null;
   open: boolean;
 };
@@ -20,6 +21,16 @@ export async function readCatalog(): Promise<Catalog> {
   const response = await fetch("/api/kelas", { cache: "no-store" });
   if (!response.ok) throw new Error("Data kelas belum bisa dimuat. Coba muat ulang.");
   return response.json() as Promise<Catalog>;
+}
+
+export function CampusProfile({ member }: { member: CampusMember }) {
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  return <div className="mcc-profile" aria-label="Profil kampus">
+    {member.photoUrl && failedPhoto !== member.photoUrl
+      ? <img src={member.photoUrl} alt="" width={44} height={44} referrerPolicy="no-referrer" onError={() => setFailedPhoto(member.photoUrl)}/>
+      : <span className="mcc-profile-initial" aria-hidden="true">{Array.from(member.name)[0]}</span>}
+    <div><strong>{member.name}</strong><small>NIM {member.memberId}</small></div>
+  </div>;
 }
 
 export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
@@ -56,7 +67,8 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
       dialog.current?.scrollTo(0, 0);
       return;
     }
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     setBusy(true);
     try {
       const response = await fetch(member ? "/api/registrations" : "/api/anggota", {
@@ -64,13 +76,14 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(member
           ? { course, contact, availability: slots, committed, attendanceAcknowledged: acknowledged }
-          : { memberId: form.get("memberId"), code: form.get("code") }),
+          : { username: form.get("username"), password: form.get("password") }),
       });
       if (!response.ok) {
         const body = await response.json() as { error?: string };
         if (member && (response.status === 409 || response.status === 401)) onCatalog(await readCatalog());
         throw new Error(body.error || "Perubahan belum tersimpan. Coba lagi.");
       }
+      if (!member) formElement.reset();
       const next = await readCatalog();
       onCatalog(next);
       if (member || !course || next.registration) onClose();
@@ -88,12 +101,12 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
   return <dialog className="mcc-dialog" ref={dialog} aria-labelledby="dialog-title" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
     <div className="mcc-dialog-top"><span className="mcc-code">{course ? courseNames[course] : "MCC Education"}</span>
       <button type="button" aria-label="Tutup" className="mcc-close" onClick={onClose} disabled={busy}>×</button></div>
-    <h2 id="dialog-title">{!member ? "Masuk sebagai anggota MCC" : review ? "Konfirmasi komitmenmu" : "Waktu luang dan kontak"}</h2>
+    <h2 id="dialog-title">{!member ? "Masuk dengan akun kampus UMK" : review ? "Konfirmasi komitmenmu" : "Waktu luang dan kontak"}</h2>
     <form method="post" onSubmit={submit}>
       {!member ? <>
-        <p className="mcc-dialog-note">Gunakan NIM yang terdaftar dan kode akses pribadi dari pengurus MCC.</p>
-        <div className="mcc-fields"><label>NIM<input name="memberId" autoComplete="username" required maxLength={48}/></label>
-          <label>Kode akses anggota<input name="code" type="password" autoComplete="current-password" required maxLength={128}/></label></div>
+        <p className="mcc-dialog-note">Masuk dengan akun KRS atau Kanal. MCC meneruskan kata sandi ke SSO UMK untuk verifikasi dan tidak menyimpannya. NIM dari profil kampus harus tercatat di daftar anggota MCC.</p>
+        <div className="mcc-fields"><label>Username kampus<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={100}/></label>
+          <label>Kata sandi kampus<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label></div>
       </> : review ? <>
         <dl className="mcc-details"><dt>Anggota</dt><dd>{member.name} · {member.memberId}</dd>
           <dt>Kelas</dt><dd>{course && courseNames[course]}</dd><dt>WhatsApp</dt><dd>{contact}</dd>
@@ -103,7 +116,7 @@ export default function MemberDialog({ course, catalog, onCatalog, onClose }: {
         <label className="mcc-consent"><input type="checkbox" checked={acknowledged} required onChange={e => setAcknowledged(e.target.checked)}/>
           <span>Saya memahami bahwa kehadiran saya dicatat di setiap pertemuan dan akan mengabari pendamping jika berhalangan.</span></label>
       </> : <>
-        <p className="mcc-dialog-note">{member.name} · NIM {member.memberId}</p>
+        <CampusProfile member={member}/>
         <div className="mcc-fields"><label>Nomor WhatsApp<input type="tel" autoComplete="tel" placeholder="081234567890" required maxLength={25}
           value={contact} onChange={e => setContact(e.target.value)}/></label></div>
         <fieldset className="mcc-slots"><legend>Pilihan waktu rutin (WIB)</legend>

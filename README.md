@@ -22,6 +22,8 @@ Pengurus dapat membuka atau menutup pendaftaran, mengunduh rekap peserta, memind
 
 ## Daftar anggota dan presensi
 
-Di bagian **Anggota MCC**, impor berkas Excel `.xlsx` dengan kolom **NIM** dan **Nama**. Simpan NIM sebagai teks untuk mempertahankan angka nol di depan. Periksa pratinjau, konfirmasi impor, lalu simpan kode akses yang dihasilkan. Bagikan setiap kode secara pribadi kepada pemilik NIM. Impor ulang bisa memperbarui nama. Pengurus dapat mengganti kode jika anggota kehilangan akses.
+Di bagian **Anggota MCC**, impor berkas Excel `.xlsx` dengan kolom **NIM** dan **Nama**. Simpan NIM sebagai teks untuk mempertahankan angka nol di depan. Periksa pratinjau dan konfirmasi impor. Impor ulang bisa memperbarui nama di daftar pengurus.
 
-Anggota masuk menggunakan NIM dan kode tersebut, mengisi waktu luang dalam WIB, lalu mengonfirmasi komitmen minimal satu pertemuan per pekan kegiatan dan pencatatan kehadiran. Di bagian **Presensi**, pengurus membuat pertemuan per grup, menentukan pekan kegiatan dan peserta, kemudian mencatat kehadiran. Dua pertemuan yang dihadiri pada pekan yang sama dihitung sebagai satu pekan hadir.
+Anggota masuk memakai akun kampus UMK. MCC mencocokkan NIM dari profil KRS dengan daftar anggota, menampilkan nama dari KRS, dan mengambil foto dari Kanal bila tersedia. Verifikasi mengirim kata sandi ke SSO UMK selama permintaan login. Sesi MCC menyimpan profil dan tokennya sendiri. Setelah masuk, anggota mengisi waktu luang dalam WIB dan mengonfirmasi komitmen minimal satu pertemuan per pekan kegiatan.
+
+Di bagian **Presensi**, pengurus membuat pertemuan per grup, menentukan pekan kegiatan dan peserta, kemudian mencatat kehadiran. Dua pertemuan yang dihadiri pada pekan yang sama dihitung sebagai satu pekan hadir.

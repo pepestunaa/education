@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import MemberDialog, { readCatalog, type Catalog, type Course } from "./MemberDialog";
+import MemberDialog, { CampusProfile, readCatalog, type Catalog, type Course } from "./MemberDialog";
 import { describeSlot } from "@/lib/schedule";
 
 const courses = {
@@ -74,9 +74,9 @@ export default function Home() {
       </section>
       <div className="mcc-program"><span><b>16</b> pertemuan</span><span><b>6</b> bulan</span><span>Minimal <b>1×</b> per pekan kegiatan</span></div>
       {loadError && <div className="mcc-load-error" role="alert">Data kelas belum bisa diperbarui. <button type="button" disabled={busy} onClick={refresh}>Muat ulang</button></div>}
+      {catalog?.member && <CampusProfile member={catalog.member}/>}
       {registration && <section className="mcc-record" aria-live="polite"><div className="mcc-check" aria-hidden="true">✓</div>
         <div><h2>Kamu terdaftar di {courses[registration.course].title}</h2>
-        <p>{registration.name} · NIM {registration.memberId}</p>
         <p>Setelah pendaftaran ditutup, pengurus akan menghubungi nomor {registration.contact} untuk mencocokkan waktu study group.</p>
         <p>{registration.confirmedAt ? "Komitmen kehadiran sudah dikonfirmasi." : "Lengkapi pilihan waktu dan konfirmasi komitmen kehadiranmu."}</p>
         {registration.availability.length > 0 && <p>Waktu luang (WIB): {registration.availability.map(describeSlot).join(", ")}</p>}

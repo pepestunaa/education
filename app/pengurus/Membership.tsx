@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import type { Cell, Workbook, Worksheet } from "exceljs";
 
 type Member = { memberId: string; name: string };
-type PrivateCode = Member & { code: string };
-type ImportResult = { added: number; updated: number; codes: PrivateCode[] };
+type ImportResult = { added: number; updated: number };
 type Preview = { rows: Member[]; issues: string[] };
 
 function cellText(cell: Cell): string {
@@ -86,33 +85,11 @@ async function callStaff<T>(accessKey: string, method: string, body?: object): P
   return data;
 }
 
-async function saveCodes(codes: PrivateCode[]) {
-  const { default: ExcelJS } = await import("exceljs");
-  const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("Kode anggota");
-  sheet.columns = [
-    { header: "NIM", key: "memberId", width: 22 },
-    { header: "Nama", key: "name", width: 36 },
-    { header: "Kode akses pribadi", key: "code", width: 48 },
-  ];
-  // String cells retain leading zeros and do not execute as formulas in Excel.
-  for (const row of codes) sheet.addRow(row);
-  sheet.getRow(1).font = { bold: true };
-  const bytes = await workbook.xlsx.writeBuffer();
-  const url = URL.createObjectURL(new Blob([bytes], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "kode-akses-anggota-mcc.xlsx";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export default function Membership({ accessKey }: {accessKey: string}) {
   const [members, setMembers] = useState<Member[]>([]);
   const [book, setBook] = useState<Workbook | null>(null);
   const [sheetName, setSheetName] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [codes, setCodes] = useState<PrivateCode[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -147,33 +124,14 @@ export default function Membership({ accessKey }: {accessKey: string}) {
     finally { setBusy(false); }
   }
 
-  function rememberCodes(incoming: PrivateCode[]) {
-    setCodes(previous => {
-      const merged = new Map(previous.map(item => [item.memberId, item]));
-      for (const item of incoming) merged.set(item.memberId, item);
-      return [...merged.values()];
-    });
-  }
-
   async function confirmImport() {
     if (!preview || preview.issues.length || !preview.rows.length || busy) return;
     setBusy(true); setError(""); setMessage("");
     try {
       const result = await callStaff<ImportResult>(accessKey, "POST", {members: preview.rows});
-      rememberCodes(result.codes);
       setMessage(`Impor selesai. ${result.added} anggota baru, ${result.updated} nama diperbarui.`);
       setPreview(null); setBook(null); setFileKey(n => n + 1); setRevision(n => n + 1);
     } catch (issue) { setError(issue instanceof Error ? issue.message : "Impor belum berhasil."); }
-    finally { setBusy(false); }
-  }
-
-  async function rotate(member: Member) {
-    if (!window.confirm(`Buat kode baru untuk ${member.name} (${member.memberId})? Kode lama dan sesi masuknya akan berakhir.`)) return;
-    setBusy(true); setError(""); setMessage("");
-    try {
-      rememberCodes([await callStaff<PrivateCode>(accessKey, "PATCH", {memberId: member.memberId})]);
-      setMessage(`Kode baru untuk ${member.name} siap diunduh.`);
-    } catch (issue) { setError(issue instanceof Error ? issue.message : "Kode belum bisa dibuat."); }
     finally { setBusy(false); }
   }
 
@@ -181,7 +139,7 @@ export default function Membership({ accessKey }: {accessKey: string}) {
     <header className="ma-roster-top"><h2 id="membership-title">Keanggotaan MCC</h2>
       <button type="button" className="ma-light" disabled={busy} onClick={() => { setError(""); setRevision(n => n + 1); }}>Muat ulang anggota</button>
     </header>
-    <p className="membership-intro">Impor daftar anggota sebelum membuka pendaftaran kelas. Anggota masuk dengan NIM dan kode pribadi dari pengurus.</p>
+    <p className="membership-intro">Impor daftar anggota sebelum membuka pendaftaran kelas. Saat mahasiswa masuk dengan akun UMK, MCC mencocokkan NIM dari profil kampus dengan daftar ini.</p>
     <div className="membership-import">
       <label htmlFor="member-file">Daftar anggota dari Excel</label>
       <p id="member-hint">Isi baris judul dengan NIM dan Nama atau Nama Lengkap. Gunakan format teks untuk menjaga nol di awal NIM. Maksimal 500 anggota per impor.</p>
@@ -205,21 +163,11 @@ export default function Membership({ accessKey }: {accessKey: string}) {
     </div>
     {message && <p className="ma-success" role="status">{message}</p>}
     {error && <p className="ma-error" role="alert">{error}</p>}
-    {codes.length > 0 && <aside className="membership-codes">
-      <h3>Kode akses pribadi</h3>
-      <p>Unduh {codes.length} kode sebelum meninggalkan halaman. Bagikan setiap kode secara pribadi kepada pemilik NIM.</p>
-      <button type="button" className="ma-primary" disabled={busy} onClick={async () => {
-        setBusy(true);
-        try { await saveCodes(codes); } catch { setError("Unduhan gagal. Coba unduh kode kembali."); }
-        finally { setBusy(false); }
-      }}>Unduh kode akses (.xlsx)</button>
-    </aside>}
     <h3>Daftar anggota {ready && <span>({members.length})</span>}</h3>
     {!ready ? <p role="status">Daftar anggota belum termuat.</p> : members.length === 0 ?
       <p className="membership-intro">Belum ada anggota. Pilih berkas Excel untuk menambahkan NIM dan nama.</p> :
-      <div className="membership-grid"><table><thead><tr><th scope="col">NIM</th><th scope="col">Nama</th><th scope="col">Akses anggota</th></tr></thead>
-        <tbody>{members.map(member => <tr key={member.memberId}><td>{member.memberId}</td><td>{member.name}</td>
-          <td><button type="button" className="ma-light" disabled={busy} aria-label={`Buat kode baru untuk ${member.name}`} onClick={() => void rotate(member)}>Buat kode baru</button></td></tr>)}</tbody>
+      <div className="membership-grid"><table><thead><tr><th scope="col">NIM</th><th scope="col">Nama</th></tr></thead>
+        <tbody>{members.map(member => <tr key={member.memberId}><td>{member.memberId}</td><td>{member.name}</td></tr>)}</tbody>
       </table></div>}
   </section>;
 }

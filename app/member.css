@@ -159,6 +159,9 @@
 .mcc-slot button { justify-self: start; background: transparent; color: var(--blue); padding: 2px 0; }
 .mcc-consent { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; }
 .mcc-consent input { accent-color: var(--blue); flex: none; margin-top: 4px; width: 18px; height: 18px; }
+.mcc-profile { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 10px 12px; background: #eaf0fb; border-radius: 8px; }
+.mcc-profile img, .mcc-profile-initial { display: grid; place-items: center; flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 50%; background: #d7e1fb; color: #233f80; font-weight: 700; }
+.mcc-profile small { display: block; color: var(--muted); }
 .ma-sections { margin: 12px 0 24px; padding-bottom: 8px; border-bottom: 1px solid #becbda; gap: 4px; }
 .ma-sections button { padding: 8px 12px; border: none; background: transparent; color: #354963; border-radius: 6px; font-weight: 600; }
 .ma-sections button[aria-current] { background: #233f80; color: white; }

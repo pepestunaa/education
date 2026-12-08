@@ -1,7 +1,10 @@
 import { env } from "cloudflare:workers";
 import { ApiError, authorizeAdmin, bodyObject, endpoint, json } from "./http";
 
+import { authenticateCampus, fetchCampusPhoto } from "./campus";
+
 type Member = { memberId: string; name: string };
+type CampusMember = Member & { photoUrl: string | null };
 const sessionSeconds = 14 * 24 * 60 * 60;
 
 export function normalizeMemberId(input: unknown) {
@@ -36,40 +39,68 @@ async function sessionHash(request: Request) {
   return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? hash(token) : null;
 }
 
-export async function getMember(request: Request): Promise<Member | null> {
+export async function getMember(request: Request): Promise<CampusMember | null> {
   const tokenHash = await sessionHash(request);
   if (!tokenHash) return null;
   return env.DB.prepare(`
-    SELECT members.member_id AS memberId, members.name
+    SELECT members.member_id AS memberId, sessions.campus_name AS name, sessions.campus_photo_url AS photoUrl
     FROM mcc_member_sessions AS sessions
     JOIN mcc_members AS members ON members.member_id = sessions.member_id
-    WHERE sessions.token_hash = ? AND sessions.expires_at > unixepoch()
-  `).bind(tokenHash).first<Member>();
+    WHERE sessions.token_hash = ? AND sessions.expires_at > unixepoch() AND sessions.campus_name IS NOT NULL
+  `).bind(tokenHash).first<CampusMember>();
+}
+
+async function limitLogin(request: Request, username: string) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const [networkKey, accountKey] = await Promise.all([
+    hash("network:" + ip), hash("login:" + ip + ":" + username.toLowerCase()),
+  ]);
+  const now = Math.floor(Date.now() / 1000);
+  const window = now - now % 300;
+  const db = env.DB;
+  const count = (key: string, max: number) => db.prepare(`
+    INSERT INTO campus_login_attempts (rate_key, window_start, attempts) VALUES (?, ?, 1)
+    ON CONFLICT(rate_key, window_start) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?
+    RETURNING attempts
+  `).bind(key, window, max);
+  const [network, account] = await db.batch([
+    count(networkKey, 120), count(accountKey, 5),
+    db.prepare("DELETE FROM campus_login_attempts WHERE window_start < ?").bind(window - 300),
+  ]);
+  if (!network.results.length || !account.results.length) {
+    throw new ApiError(429, "Terlalu banyak percobaan masuk. Coba lagi dalam beberapa menit.");
+  }
 }
 
 export const signIn = endpoint(async request => {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) throw new ApiError(403, "Buka formulir masuk dari situs MCC.");
   const body = await bodyObject(request);
-  const memberId = normalizeMemberId(body.memberId);
-  const code = typeof body.code === "string" ? body.code.trim() : "";
-  const invalid = () => new ApiError(401, "NIM atau kode akses belum cocok. Periksa kembali atau hubungi pengurus MCC.");
-  if (!memberId || !/^[A-Za-z0-9_-]{22}$/.test(code)) throw invalid();
+  const username = typeof body.username === "string" ? body.username.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!username || username.length > 100 || /[\s\x00-\x1f\x7f]/.test(username) || !password || password.length > 256) {
+    throw new ApiError(400, "Isi username dan kata sandi akun kampus UMK.");
+  }
+  await limitLogin(request, username);
+  const profile = await authenticateCampus(username, password);
+  const memberId = normalizeMemberId(profile.nim);
+  if (!memberId) throw new ApiError(502, "NIM dari profil kampus tidak bisa diverifikasi.");
+  const db = env.DB;
+  const exists = await db.prepare("SELECT 1 FROM mcc_members WHERE member_id = ?").bind(memberId).first();
+  if (!exists) throw new ApiError(403, "NIM dari akun kampus ini belum terdaftar sebagai anggota MCC. Hubungi pengurus.");
+  const photoUrl = await fetchCampusPhoto(username, password);
   const token = randomToken(32);
   const tokenHash = await hash(token);
-  const db = env.DB;
-  const [, membership] = await db.batch<Member>([
+  const previous = await sessionHash(request);
+  const [write] = await db.batch([
     db.prepare(`
-      INSERT INTO mcc_member_sessions (token_hash, member_id, expires_at)
-      SELECT ?, member_id, unixepoch() + ? FROM mcc_members WHERE member_id = ? AND code_hash = ?
-    `).bind(tokenHash, sessionSeconds, memberId, await hash(code)),
-    db.prepare(`
-      SELECT m.member_id AS memberId, m.name FROM mcc_members AS m
-      JOIN mcc_member_sessions AS s ON s.member_id = m.member_id WHERE s.token_hash = ?
-    `).bind(tokenHash),
-    db.prepare("DELETE FROM mcc_member_sessions WHERE expires_at <= unixepoch()"),
+      INSERT INTO mcc_member_sessions (token_hash, member_id, expires_at, campus_name, campus_photo_url)
+      SELECT ?, member_id, unixepoch() + ?, ?, ? FROM mcc_members WHERE member_id = ?
+    `).bind(tokenHash, sessionSeconds, profile.name, photoUrl, memberId),
+    db.prepare("DELETE FROM mcc_member_sessions WHERE expires_at <= unixepoch() OR token_hash = ?").bind(previous),
   ]);
-  const member = membership.results[0];
-  if (!member) throw invalid();
-  const response = json({ member });
+  if (write.meta.changes !== 1) throw new ApiError(403, "NIM dari akun kampus ini belum terdaftar sebagai anggota MCC.");
+  const response = json({ member: { memberId, name: profile.name, photoUrl } });
   const { name, attributes } = cookiePolicy(request);
   response.headers.set("Set-Cookie", name + "=" + token + "; " + attributes + "; Max-Age=" + sessionSeconds);
   return response;
@@ -110,39 +141,20 @@ function parseImport(rows: unknown): Member[] {
 export const importMembers = endpoint(async request => {
   await authorizeAdmin(request);
   const members = parseImport((await bodyObject(request)).members);
-  const codes = members.map(member => ({ ...member, code: randomToken(16) }));
-  const records = await Promise.all(codes.map(async ({ memberId, name, code }) => ({ memberId, name, digest: await hash(code) })));
-
-  // RETURNING identifies the rows this transaction actually created, including during overlapping imports.
+  const payload = JSON.stringify(members);
   const db = env.DB;
-  const [inserted, changed] = await db.batch<{ memberId: string }>([
+  // Preserve existing members; the legacy code column is retained for rollback.
+  const [added, updated] = await db.batch([
     db.prepare(`
-      INSERT INTO mcc_members(member_id, name, code_hash)
-      SELECT value ->> '$.memberId', value ->> '$.name', value ->> '$.digest' FROM json_each(?) WHERE 1
-      ON CONFLICT(member_id) DO NOTHING RETURNING member_id AS memberId
-    `).bind(JSON.stringify(records)),
+      INSERT INTO mcc_members (member_id, name, code_hash)
+      SELECT value ->> '$.memberId', value ->> '$.name', '' FROM json_each(?) WHERE 1
+      ON CONFLICT(member_id) DO NOTHING
+    `).bind(payload),
     db.prepare(`
       UPDATE mcc_members SET name = incoming.name
       FROM (SELECT value ->> '$.memberId' AS member_id, value ->> '$.name' AS name FROM json_each(?)) AS incoming
       WHERE mcc_members.member_id = incoming.member_id AND mcc_members.name <> incoming.name
-      RETURNING member_id AS memberId
-    `).bind(JSON.stringify(members)),
+    `).bind(payload),
   ]);
-  const newIds = new Set(inserted.results.map(row => row.memberId));
-  return json({ added: newIds.size, updated: changed.results.length, codes: codes.filter(row => newIds.has(row.memberId)) });
-});
-
-export const rotateCode = endpoint(async request => {
-  await authorizeAdmin(request);
-  const memberId = normalizeMemberId((await bodyObject(request)).memberId);
-  if (!memberId) throw new ApiError(400, "Pilih NIM anggota yang terdaftar.");
-  const code = randomToken(16);
-  const db = env.DB;
-  const [updated] = await db.batch<Member>([
-    db.prepare("UPDATE mcc_members SET code_hash = ? WHERE member_id = ? RETURNING member_id AS memberId, name")
-      .bind(await hash(code), memberId),
-    db.prepare("DELETE FROM mcc_member_sessions WHERE member_id = ?").bind(memberId),
-  ]);
-  if (!updated.results[0]) throw new ApiError(404, "Anggota tidak ditemukan.");
-  return json({ ...updated.results[0], code });
+  return json({ added: added.meta.changes, updated: updated.meta.changes });
 });
