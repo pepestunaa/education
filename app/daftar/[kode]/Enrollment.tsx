@@ -34,7 +34,7 @@ function EnrollmentSummary({ course, contact, availability }: {
     <div className="enrollment-summary-item">
       <dt>WhatsApp</dt><dd>{contact}</dd>
     </div>
-    <div className="enrollment-summary-item enrollment-summary-time">
+    <div className="enrollment-summary-item">
       <dt>Waktu luang (WIB)</dt>
       <dd><ul className="enrollment-time-list">
         {availability.map(slot => <li key={`${slot.day}-${slot.start}-${slot.end}`}>

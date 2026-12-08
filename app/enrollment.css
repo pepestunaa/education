@@ -17,18 +17,14 @@
 }
 
 .enrollment-heading {
-  padding: clamp(20px, 4.5vw, 36px);
-  color: #fff;
-  background: #192e58 radial-gradient(ellipse at top right, #34487d 0, transparent 68%);
-  border-radius: 16px 16px 0 0;
+  padding-bottom: clamp(20px, 4vw, 30px);
 }
 
 .enrollment-heading-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
@@ -48,31 +44,13 @@
 }
 
 .enrollment-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: .28rem .65rem;
-  border: 1px solid #bdf5df54;
-  border-radius: 99px;
-  color: #e0fff4;
-  background: #15574683;
-  font-size: .8rem;
+  color: #236451;
+  font-size: .875rem;
   font-weight: 650;
 }
 
-.enrollment-status::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .enrollment-status-closed {
-  color: #ffebd7;
-  background: #7d4b3690;
-  border-color: #ffcfa164;
+  color: #79503a;
 }
 
 .enrollment-heading h1 {
@@ -81,7 +59,7 @@
 }
 
 .enrollment-heading h1 + p {
-  color: #e1e8f9;
+  color: var(--muted);
   margin-top: 12px;
   max-width: 53ch;
 }
@@ -89,38 +67,24 @@
 .mcc-site .enrollment-class-info {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px clamp(16px, 4vw, 30px);
   margin-top: 19px;
 }
 
-.enrollment-class-info > div {
-  flex: 1 1 111px;
-  min-width: 0;
-  padding: 9px 12px;
-  background: #ffffff12;
-  border: 1px solid #d6e2ff40;
-  border-radius: 9px;
-}
-
 .enrollment-class-info dt {
-  color: #d0ddf6;
-  font-size: .81rem;
+  color: var(--muted);
+  font-size: .875rem;
 }
 
 .enrollment-class-info dd {
   margin: 2px 0 0;
-  color: #fff;
-  font: 650 .91rem/1.4 "IBM Plex Mono", Consolas, monospace;
-  overflow-wrap: anywhere;
+  font-weight: 650;
 }
 
 .enrollment-panel {
   min-width: 0;
-  padding: clamp(16px, 4vw, 32px);
-  border: 1px solid var(--hair);
-  border-top: 0;
-  border-radius: 0 0 16px 16px;
-  background: #fff;
+  padding-top: clamp(20px, 4vw, 30px);
+  border-top: 1px solid var(--hair);
 }
 
 .enrollment-panel h2 {
@@ -150,14 +114,11 @@
 
 .enrollment-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   list-style: none;
   margin: 0;
-  padding: 5px;
-  border: 1px solid #dce5f3;
-  border-radius: 10px;
-  background: #f3f6fb;
+  padding: 0;
 }
 
 .enrollment-steps > li {
@@ -165,8 +126,8 @@
   align-items: center;
   gap: 8px;
   min-height: 38px;
-  padding: 6px 8px;
-  border-radius: 7px;
+  padding: 0 0 8px;
+  border-bottom: 2px solid var(--hair);
   color: #4c6078;
   font-weight: 600;
   font-size: .875rem;
@@ -184,21 +145,17 @@
 }
 
 .enrollment-steps > [aria-current="step"] {
-  background: #22365e;
-  color: #fff;
+  border-color: var(--blue);
+  color: var(--ink);
 }
 
 .enrollment-steps > [aria-current="step"] span {
-  color: #174838;
-  background: #b8ebd9;
+  color: #fff;
+  background: var(--blue);
 }
 
 .enrollment-form .enrollment-contact {
   margin: 0;
-  padding: 14px 15px;
-  border: 1px solid #dae3ef;
-  border-radius: 10px;
-  background: #f8faff;
 }
 
 .enrollment-form [type="tel"],
@@ -245,10 +202,7 @@
   grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 12px;
-  padding: 13px 15px;
-  border: 1px solid #d9e1ee;
-  border-radius: 9px;
-  background: #f6f8fc;
+  padding-bottom: 12px;
 }
 
 .enrollment-slot-header {
@@ -308,16 +262,9 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid #c5d3e6;
-  border-radius: 9px;
-  background: #f7f9fd;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
   cursor: pointer;
-}
-
-.enrollment-agreement:has(input:checked) {
-  border-color: #93bead;
-  background: #eff7f3;
 }
 
 .enrollment-agreement input {
@@ -359,26 +306,19 @@
 }
 
 .mcc-site .enrollment-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
   margin: 12px 0 0;
-  padding: 8px;
-  border: 1px solid #cbd9eb;
-  border-radius: 12px;
-  background: #edf3fb;
 }
 
 .enrollment-summary-item {
-  min-width: 0;
-  padding: 11px 13px;
-  border: 1px solid #dbe4f0;
-  border-radius: 9px;
-  background: #fff;
+  display: grid;
+  grid-template-columns: minmax(105px, 1fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
 }
 
 .enrollment-summary-item > dt {
-  margin-bottom: 4px;
   color: #4c6078;
   font-size: .875rem;
 }
@@ -396,15 +336,9 @@
   vertical-align: 1px;
 }
 
-.enrollment-summary-time {
-  grid-column: 1 / -1;
-}
-
 .enrollment-time-list {
-  display: flex;
-  align-items: start;
-  flex-wrap: wrap;
-  gap: 7px;
+  display: grid;
+  gap: 5px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -415,10 +349,6 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 3px 7px;
-  padding: 4px 8px;
-  border: 1px solid #cfdbef;
-  border-radius: 6px;
-  background: #fff;
   font-size: .85rem;
 }
 
@@ -460,11 +390,5 @@
 @media (max-width: 360px) {
   .enrollment-steps > li {
     gap: 6px;
-    padding-inline: 6px;
-  }
-
-  .mcc-site .enrollment-summary {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 7px;
   }
 }

@@ -84,7 +84,7 @@ export default function Home() {
     }
   }
   const registration = catalog?.registration;
-  return <div className={catalog?.member ? "mcc-site mcc-signed-in" : "mcc-site"}>
+  return <div className="mcc-site">
     <header className="mcc-header"><div className="mcc-wrap mcc-nav">
       <Brand className="mcc-brand"/>
       <div className="mcc-account-nav">{catalog?.member
@@ -98,7 +98,8 @@ export default function Home() {
         <div className="mcc-intro"><p className="mcc-org">MURIA COMPUTER CLUB</p>
           <h1 id="mcc-title">Pendaftaran<br />kelas MCC<span>.</span></h1>
           <p>Pilih satu jalur belajar dan berkembang bersama study group tetapmu selama satu semester.</p>
-        </div>{!catalog?.member && <Blocks />}
+        </div>
+        <Blocks />
       </section>
       <div className="mcc-program"><span><b>16</b> pertemuan</span><span><b>6</b> bulan</span><span>Minimal <b>1×</b> per pekan kegiatan</span></div>
       {loadError && <div className="mcc-load-error" role="alert">Data kelas belum bisa diperbarui. <button type="button" disabled={busy} onClick={refresh}>Muat ulang</button></div>}
@@ -127,16 +128,15 @@ export default function Home() {
           return <article key={id} className="mcc-card">
             <CourseArt course={id} />
             <div className="mcc-card-body"><span className={"mcc-code code-" + id}>{code}</span><h3>{name}</h3><p>{description}</p>
-              <div className="mcc-seat-panel">
+              <div className="mcc-card-foot">
                 <div className="mcc-seat" aria-live="polite">
-                  {seat ? <><strong>{seat.remaining} kursi tersisa</strong><span>Kuota {seat.capacity}</span></> : <strong>{loadError ? "Kuota belum tersedia" : "Memuat kuota…"}</strong>}
+                  {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : loadError ? "Kuota belum tersedia" : "Memuat kuota…"}
                 </div>
-                {seat && <progress value={seat.capacity - seat.remaining} max={seat.capacity} aria-label={"Kursi terisi di " + name}/>}
-              </div>
-              <div className="mcc-card-foot">{selectable
+                {selectable
                 ? <a href={courseHref(id)} className="mcc-choose" aria-label={"Pilih kelas " + name}>Pilih kelas</a>
                 : <button type="button" className="mcc-choose" disabled>
-                  {registration?.course === id ? "Terdaftar" : registration ? "Sudah memilih kelas" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button>}</div>
+                  {registration?.course === id ? "Terdaftar" : registration ? "Sudah memilih kelas" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button>}
+              </div>
             </div>
           </article>;
         })}</div>
