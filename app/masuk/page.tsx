@@ -1,5 +1,6 @@
 "use client";
 
+import Blocks from "../Blocks";
 import Brand from "../Brand";
 import LoginForm from "../LoginForm";
 
@@ -9,21 +10,17 @@ export default function LoginPage() {
     window.location.replace(destination === "pengurus" ? "/pengurus" : "/");
   }
 
-  return <div className="mcc-site">
-    <header className="mcc-header">
-      <div className="mcc-wrap mcc-nav">
-        <Brand className="mcc-brand" />
-      </div>
-    </header>
-    <main className="mcc-wrap mcc-login-main">
-      <a className="mcc-login-back" href="/#mcc-courses">Kembali ke pilihan kelas</a>
-      <section className="mcc-login-card" aria-labelledby="login-title">
-        <header className="mcc-login-card-heading">
-          <h1 id="login-title">Masuk dengan akun kampus UMK</h1>
+  return <div className="mcc-site mcc-login-page">
+    <main className="mcc-login-main">
+      <div className="mcc-login-art" aria-hidden="true"><Blocks /></div>
+      <section className="mcc-login-panel" aria-labelledby="login-title">
+        <Brand className="mcc-brand mcc-login-brand" />
+        <header className="mcc-login-heading">
+          <h1 id="login-title">Masuk anggota</h1>
+          <p>Gunakan akun UMK.</p>
         </header>
-        <div className="mcc-login-panel">
-          <LoginForm onSignedIn={goToDestination} />
-        </div>
+        <LoginForm onSignedIn={goToDestination} />
+        <a className="mcc-login-back" href="/#mcc-courses">Kembali ke pilihan kelas</a>
       </section>
     </main>
   </div>;

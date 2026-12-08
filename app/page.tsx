@@ -1,22 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Blocks from "./Blocks";
 import Brand from "./Brand";
 import { CampusProfile, readCatalog, type Catalog } from "./MemberAccount";
 import { courses, courseHref, upcomingCourse, type Course } from "@/lib/courses";
 import { describeSlot } from "@/lib/schedule";
 
 const courseList = [...Object.values(courses), upcomingCourse];
-
-function Blocks() {
-  return <div className="mcc-blocks" aria-hidden="true"><div className="mcc-floor" />
-    <div className="mcc-tower">
-      {["left", "back", "right", "front", "top"].map(position =>
-        <i key={position} className={"mcc-cube cube-" + position}><b /><span /><em /></i>
-      )}
-    </div>
-  </div>;
-}
 
 function CourseArt({ course }: { course: Course | typeof upcomingCourse.id }) {
   return <div className={"mcc-course-art art-" + course} aria-hidden="true">
