@@ -17,7 +17,7 @@ export default function LoginPage() {
         <Brand className="mcc-brand mcc-login-brand" />
         <header className="mcc-login-heading">
           <h1 id="login-title">Masuk anggota</h1>
-          <p>Gunakan akun UMK.</p>
+          <p>Gunakan akun Universitas Muria Kudus.</p>
         </header>
         <LoginForm onSignedIn={goToDestination} />
         <a className="mcc-login-back" href="/#mcc-courses">Kembali ke pilihan kelas</a>
