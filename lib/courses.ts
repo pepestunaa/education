@@ -15,7 +15,7 @@ export const courses = {
 
 export const upcomingCourse = {
   id: "cyber",
-  code: "CY",
+  code: "CS",
   name: "Cyber Security",
   description: "Pelajari dasar keamanan digital dan cara melindungi akun, jaringan, serta sistem.",
   status: "Coming soon",
