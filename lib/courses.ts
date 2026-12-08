@@ -13,6 +13,14 @@ export const courses = {
   },
 } as const;
 
+export const upcomingCourse = {
+  id: "cyber",
+  code: "CY",
+  name: "Cyber Security",
+  description: "Pelajari dasar keamanan digital dan cara melindungi akun, jaringan, serta sistem.",
+  status: "Coming soon",
+} as const;
+
 export type Course = keyof typeof courses;
 export type CourseSeat = (typeof courses)[Course] & { capacity: number; remaining: number };
 

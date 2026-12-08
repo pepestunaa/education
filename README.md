@@ -1,6 +1,6 @@
 # MCC Education
 
-Portal pendaftaran kelas **Full Stack Web** (FS, 40 kursi) dan **Data Science dan AI** (AI, 20 kursi) untuk anggota MCC.
+Portal pendaftaran kelas **Full Stack Web** (FS, 40 kursi) dan **Data Science dan AI** (AI, 20 kursi) untuk anggota MCC. Kelas **Cyber Security** berstatus **Coming soon**.
 
 Anggota masuk dengan akun kampus UMK. Setelah NIM cocok dengan daftar anggota MCC, anggota bisa memilih satu kelas, mengisi waktu luang (WIB), dan menyetujui komitmen minimal satu pertemuan per pekan kegiatan.
 

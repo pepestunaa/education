@@ -59,6 +59,7 @@
 .mcc-course-art { position: relative; overflow: hidden; height: 100px; border-bottom: 1px solid #c5d2e8; }
 .art-web { background-color: #dbe6ff; background-image: repeating-linear-gradient(0deg,transparent 0 16px,#a9bfee69 16px 17px),repeating-linear-gradient(90deg,transparent 0 16px,#a9bfee69 16px 17px); }
 .art-ai { background-color: #ffeee3; border-color: #ebd2c1; background-image: radial-gradient(#ceab925e .95px,transparent 1.3px); background-size: 8px 8px; }
+.art-cyber { background: repeating-linear-gradient(135deg, #def2eb 0 11px, #d6ebe3 11px 12px); border-color: #c5ded4; }
 .mcc-browser { position: absolute; width: 130px; height: 82px; left: calc(50% - 66px); top: 18px; transform: rotate(-7deg) skewX(2deg); background: #f3f7ff; border: 2px solid #4465a9; border-radius: 7px; box-shadow: 6px 6px 0 #94aae3, 7px 7px 0 #4465a9; }
 .mcc-browser::before { display: block; content: ""; height: 14px; border-bottom: 2px solid #4465a9; background: #b1c9fb; border-radius: 4px 4px 0 0; }
 .mcc-browser i { position: absolute; top: 4px; left: 7px; width: 4px; height: 4px; border-radius: 50%; background: #4c69a6; box-shadow: 7px 0 #4c69a6,14px 0 #4c69a6; }
@@ -67,34 +68,40 @@
 .mcc-chart { position: absolute; display: flex; align-items: end; gap: 5px; border-bottom: 2px solid #915940; padding: 0 10px 4px; transform: rotate(-5deg); left: calc(50% - 75px); bottom: 7px; }
 .mcc-chart i { display: block; width: 14px; border: 1.5px solid #a6694a; background: #f4ad7e; box-shadow: 3px 0 #ca855f; border-radius: 2px 2px 0 0; }
 .mcc-chart i:nth-child(3n + 1) { background: #ffcfab; }
+.mcc-lock { position: absolute; top: 42%; left: calc(50% - 27px); width: 54px; height: 41px; transform: rotate(-9deg); border: 2px solid #366e60; border-radius: 6px; background: #9bd6bf; box-shadow: 4px 4px #6fa895; }
+.mcc-lock::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: 100%; height: 23px; border: 5px solid #366e60; border-bottom: 0; border-radius: 15px 15px 0 0; }
+.mcc-lock::after { content: ""; position: absolute; top: 13px; left: calc(50% - 3px); width: 6px; height: 12px; border-radius: 6px; background: #366e60; }
 .mcc-card-body { padding: 20px 24px; flex: 1; display: flex; align-items: start; flex-direction: column; }
 .mcc-code { display: inline-block; color: #34528b; font: 650 .81rem/1.4 "IBM Plex Mono",Consolas,monospace; letter-spacing: .025em; }
 .code-ai { color: #995732; }
+.code-cyber { color: #366e60; }
 .mcc-card h3 { font-size: 1.56rem; font-weight: 690; letter-spacing: -.045em; margin: 3px 0 6px; line-height: 1.25; }
-.mcc-card-body > p, .mcc-group p, .mcc-record p { color: var(--muted); }
+.mcc-card-body > p, .mcc-group p { color: var(--muted); }
 .mcc-card-body > p { font-size: 1rem; line-height: 1.51; padding-bottom: 18px; }
-.mcc-card-foot { margin-top: auto; padding-top: 15px; border-top: 1px solid #dee5ee; width: 100%; }
+.mcc-card-foot { flex-wrap: wrap; min-height: 60px; margin-top: auto; padding-top: 15px; border-top: 1px solid #dee5ee; width: 100%; }
 .mcc-seat { font-size: .89rem; color: #52617a; }
 .mcc-seat strong { color: var(--ink); font-size: 1rem; }
+.mcc-coming-soon { color: #366e60; font-size: .9rem; font-weight: 650; }
 .mcc-choose, .mcc-button, .mcc-secondary { display: inline-flex; justify-content: center; align-items: center; border: 1px solid transparent; border-radius: 6px; padding: .52rem .94rem; font-weight: 620; }
 .mcc-choose, .mcc-button, .mcc-site a.mcc-button, .mcc-site a.mcc-choose { background: var(--blue); color: #fff; }
 .mcc-choose:hover:enabled, .mcc-button:hover:enabled, .mcc-site a.mcc-button:hover, .mcc-site a.mcc-choose:hover { background: #1f3994; }
 .mcc-secondary { background: white; border-color: var(--hair); color: var(--ink); }
-.mcc-action-link { margin-block: 6px; min-height: 44px; }
+.mcc-action-link { min-height: 44px; font-size: .9rem; }
+.mcc-action-link:hover { background: #eaf0fb; }
 .mcc-site button:disabled { color: #465671; background: #e3e9f2; cursor: default; }
-.mcc-group, .mcc-record { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border-radius: 12px; }
-.mcc-group { margin-top: 22px; background: #e8edf5; }
+.mcc-group { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border-radius: 12px; margin-top: 22px; background: #e8edf5; }
 .mcc-group h2 { font-size: 1.15rem; margin-bottom: 4px; }
-.mcc-group p, .mcc-record p { font-size: .97rem; }
+.mcc-group p { font-size: .97rem; }
 .mcc-people { flex: 0 0 34px; display: flex; align-items: end; justify-content: center; height: 30px; color: #526887; padding-bottom: 3px; }
 .mcc-people i { position: relative; width: 10px; height: 8px; border-radius: 6px 6px 1px 1px; background: currentColor; }
 .mcc-people i::before { position: absolute; content: ""; top: -6px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .mcc-people i:nth-child(2) { width: 12px; height: 12px; }
 .mcc-people i:nth-child(2)::before { width: 8px; height: 8px; top: -8px; }
-.mcc-record { margin-top: 24px; background: #e8f3ed; border: 1px solid #bfd9cc; }
-.mcc-record h2 { font-size: 1.35rem; margin-bottom: 6px; }
-.mcc-record p + p { margin-top: 5px; }
-.mcc-check { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 50%; background: #236650; color: #fff; font-weight: 700; }
+.mcc-record { margin-top: 26px; padding-block: 4px 18px; border-bottom: 1px solid var(--hair); }
+.mcc-record-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
+.mcc-record h2 { font-size: clamp(1.35rem, 3vw, 1.65rem); }
+.mcc-record .mcc-record-status { margin-top: 4px; color: var(--muted); font-size: .9rem; }
+.mcc-record .mcc-record-note { margin-top: 12px; max-width: 72ch; color: var(--muted); font-size: .9rem; }
 .mcc-footer { border-top: 1px solid var(--hair); }
 .mcc-footer > div { min-height: 64px; font-size: .87rem; color: var(--muted); }
 .mcc-footer b { color: var(--ink); font-weight: 620; }
@@ -108,6 +115,9 @@
 .mcc-site .mcc-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; background: #f1f5fa; border-radius: 8px; padding: 14px; margin: 18px 0; }
 .mcc-details dt { color: var(--muted); }
 .mcc-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (min-width: 880px) {
+  .mcc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 720px) {
   .mcc-wrap { width: calc(100% - 32px); }
   .mcc-nav { min-height: 60px; }
@@ -115,7 +125,7 @@
   .mcc-tower { transform: scale(.8); }
   .mcc-cards { gap: 14px; }
   .mcc-card-body { padding: 16px; }
-  .mcc-card-foot { flex-wrap: wrap; gap: 10px; }
+  .mcc-card-foot { gap: 10px; }
 }
 @media (max-width: 560px) {
   .mcc-intro { width: 100%; padding: 27px 22px 22px; }
@@ -129,7 +139,7 @@
   .mcc-course-section { margin-top: 28px; }
   .mcc-cards { grid-template-columns: 1fr; }
   .mcc-course-art { height: 86px; }
-  .mcc-record, .mcc-group { padding: 16px; gap: 10px; }
+  .mcc-group { padding: 16px; gap: 10px; }
   .mcc-section-top { gap: 8px; }
   .mcc-open { font-size: .8rem; }
 }
@@ -154,12 +164,11 @@
   background: #e7f4ee; border: 1px solid #c1e3d5; overflow-wrap: anywhere;
 }
 .mcc-home-profile .mcc-profile-initial { background: #cee8dc; color: #215c49; }
-.mcc-site .mcc-summary-data { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
-.mcc-summary-data > div { min-width: 0; padding: 8px 12px; border: 1px solid #c8ded3; border-radius: 8px; background: #f5faf7; }
-.mcc-summary-data dt { color: #486053; font-size: .82rem; }
-.mcc-summary-data dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
-.mcc-summary-data ul { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
-.mcc-summary-data li { color: #234f40; }
+.mcc-site .mcc-summary-data { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; }
+.mcc-summary-data > div { min-width: 0; }
+.mcc-summary-data dt { color: var(--muted); font-size: .85rem; }
+.mcc-summary-data dd { margin: 2px 0 0; font-size: .95rem; font-weight: 620; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mcc-summary-data ul { list-style: none; margin: 0; padding: 0; }
 .ma-sections { margin: 12px 0 24px; padding-bottom: 8px; border-bottom: 1px solid #becbda; gap: 4px; }
 .ma-sections button { padding: 8px 12px; border: none; background: transparent; color: #354963; border-radius: 6px; font-weight: 600; }
 .ma-sections button[aria-current] { background: #233f80; color: white; }

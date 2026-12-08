@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Brand from "./Brand";
 import { CampusProfile, readCatalog, type Catalog } from "./MemberAccount";
-import { courses, courseHref, type Course } from "@/lib/courses";
+import { courses, courseHref, upcomingCourse, type Course } from "@/lib/courses";
 import { describeSlot } from "@/lib/schedule";
+
+const courseList = [...Object.values(courses), upcomingCourse];
 
 function Blocks() {
   return <div className="mcc-blocks" aria-hidden="true"><div className="mcc-floor" />
@@ -16,11 +18,12 @@ function Blocks() {
   </div>;
 }
 
-function CourseArt({ course }: { course: Course }) {
+function CourseArt({ course }: { course: Course | typeof upcomingCourse.id }) {
   return <div className={"mcc-course-art art-" + course} aria-hidden="true">
-    {course === "web" ? <div className="mcc-browser"><i /><b>{"</>"}</b><em /></div> :
-      <div className="mcc-chart">{[2, 4, 3, 5, 7, 6, 8].map((n, i) =>
-        <i key={i} style={{ height: n * 9 }} />)}</div>}
+    {course === "web" && <div className="mcc-browser"><i /><b>{"</>"}</b><em /></div>}
+    {course === "ai" && <div className="mcc-chart">{[2, 4, 3, 5, 7, 6, 8].map((n, i) =>
+      <i key={i} style={{ height: n * 9 }} />)}</div>}
+    {course === "cyber" && <div className="mcc-lock"/>}
   </div>;
 }
 
@@ -103,23 +106,29 @@ export default function Home() {
       </section>
       <div className="mcc-program"><span><b>16</b> pertemuan</span><span><b>6</b> bulan</span><span>Minimal <b>1×</b> per pekan kegiatan</span></div>
       {loadError && <div className="mcc-load-error" role="alert">Data kelas belum bisa diperbarui. <button type="button" disabled={busy} onClick={refresh}>Muat ulang</button></div>}
-      {registration && <section className="mcc-record" aria-live="polite"><div className="mcc-check" aria-hidden="true">✓</div>
-        <div><h2>Kamu terdaftar di {courses[registration.course].name}</h2>
-        <p>Setelah pendaftaran ditutup, pengurus akan menghubungimu lewat WhatsApp untuk mencocokkan jadwal study group.</p>
-        <p>{registration.confirmedAt ? "Komitmen kelas sudah dikonfirmasi." : "Lengkapi waktu luang dan konfirmasi komitmen kelasmu."}</p>
+      {registration && <section className="mcc-record" aria-labelledby="mcc-record-title" aria-live="polite">
+        <div className="mcc-record-header">
+          <div>
+            <h2 id="mcc-record-title">{courses[registration.course].name}</h2>
+            <p className="mcc-record-status">{registration.confirmedAt ? "Terdaftar · Komitmen dikonfirmasi" : "Terdaftar · Konfirmasi belum lengkap"}</p>
+          </div>
+          <a href={courseHref(registration.course)} className="mcc-secondary mcc-action-link">{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</a>
+        </div>
         <dl className="mcc-summary-data">
           <div><dt>WhatsApp</dt><dd>{registration.contact}</dd></div>
-          {registration.availability.length > 0 && <div><dt>Waktu luang (WIB)</dt><dd>
-            <ul>{registration.availability.map(slot => <li key={describeSlot(slot)}>{describeSlot(slot)}</li>)}</ul>
-          </dd></div>}
+          <div><dt>Waktu luang (WIB)</dt><dd>
+            {registration.availability.length > 0
+              ? <ul>{registration.availability.map(slot => <li key={describeSlot(slot)}>{describeSlot(slot)}</li>)}</ul>
+              : "Belum diisi"}
+          </dd></div>
         </dl>
-        <a href={courseHref(registration.course)} className="mcc-secondary mcc-action-link">{registration.confirmedAt ? "Perbarui waktu dan kontak" : "Lengkapi konfirmasi"}</a>
-        <p>Jika ingin pindah kelas atau mengundurkan diri, hubungi pengurus MCC.</p></div></section>}
+        <p className="mcc-record-note">Pengurus akan menghubungimu lewat WhatsApp soal jadwal study group setelah pendaftaran ditutup. Hubungi pengurus MCC jika ingin pindah kelas atau mengundurkan diri.</p>
+      </section>}
       {catalog?.member && <div className="mcc-home-profile"><CampusProfile member={catalog.member}/></div>}
       <section className="mcc-course-section" aria-labelledby="mcc-courses">
         <div className="mcc-section-top"><h2 id="mcc-courses">Pilihan kelas</h2>
           {catalog && <span className={"mcc-open" + (catalog.open ? "" : " closed")}>{catalog.open ? "Pendaftaran dibuka" : "Pendaftaran ditutup"}</span>}</div>
-        <div className="mcc-cards">{Object.values(courses).map(definition => {
+        <div className="mcc-cards">{courseList.map(definition => {
           const { id } = definition;
           const seat = catalog?.classes.find(row => row.id === id);
           const { code, name, description } = seat ?? definition;
@@ -129,13 +138,15 @@ export default function Home() {
             <CourseArt course={id} />
             <div className="mcc-card-body"><span className={"mcc-code code-" + id}>{code}</span><h3>{name}</h3><p>{description}</p>
               <div className="mcc-card-foot">
-                <div className="mcc-seat" aria-live="polite">
-                  {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : loadError ? "Kuota belum tersedia" : "Memuat kuota…"}
-                </div>
-                {selectable
-                ? <a href={courseHref(id)} className="mcc-choose" aria-label={"Pilih kelas " + name}>Pilih kelas</a>
-                : <button type="button" className="mcc-choose" disabled>
-                  {registration?.course === id ? "Terdaftar" : registration ? "Sudah memilih kelas" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button>}
+                {id === upcomingCourse.id ? <span className="mcc-coming-soon">{definition.status}</span> : <>
+                  <div className="mcc-seat" aria-live="polite">
+                    {seat ? <><strong>{seat.remaining}</strong> / {seat.capacity} kursi tersisa</> : loadError ? "Kuota belum tersedia" : "Memuat kuota…"}
+                  </div>
+                  {selectable
+                    ? <a href={courseHref(id)} className="mcc-choose" aria-label={"Pilih kelas " + name}>Pilih kelas</a>
+                    : <button type="button" className="mcc-choose" disabled>
+                      {registration?.course === id ? "Terdaftar" : registration ? "Sudah memilih kelas" : full ? "Kelas penuh" : catalog && !catalog.open ? "Ditutup" : "Pilih kelas"}</button>}
+                </>}
               </div>
             </div>
           </article>;
