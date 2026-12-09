@@ -6,15 +6,15 @@ Anggota masuk dengan akun kampus UMK. Setelah NIM cocok dengan daftar anggota MC
 
 ## Menjalankan secara lokal
 
-Gunakan Bun 1.4.5 atau lebih baru untuk menjalankan proyek. Siapkan Node.js 22.13 atau lebih baru untuk memasang dependensi dari `package-lock.json`. Jalankan dari folder `web`.
+Gunakan Bun 1.4.5 atau lebih baru. Siapkan juga Node.js 22.13 atau lebih baru untuk memasang dependensi dan menjalankan pratinjau Worker. Jalankan dari folder `web`.
 
 ```sh
 npm run install:ci
-bun run db:local
-bun run dev
+bun run --bun db:local
+bun run dev:bun
 ```
 
-Buka alamat yang ditampilkan. Untuk membuat build, jalankan `bun run build`. Cloudflare Workers menjalankan build terbit dengan runtime `workerd`.
+Buka alamat yang ditampilkan. Buat build dengan `bun run build:bun`, lalu gunakan `npm start` untuk menguji hasil build lewat Wrangler. Cloudflare Workers menjalankan aplikasi terbit dengan runtime `workerd`.
 
 ## Coba akun demo
 
@@ -22,7 +22,7 @@ Setelah dependensi terpasang, jalankan di PowerShell dari folder `web`.
 
 ```powershell
 $env:MCC_DEMO = "1"
-bun run dev --port 5174
+bun run dev:bun --port 5174
 ```
 
 Buka [pratinjau lokal](http://127.0.0.1:5174/) dan gunakan kata sandi `MccDemo123!`.
