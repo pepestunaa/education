@@ -6,13 +6,15 @@ Anggota masuk dengan akun kampus UMK. Setelah NIM cocok dengan daftar anggota MC
 
 ## Menjalankan secara lokal
 
-Gunakan Node.js 22.13 atau lebih baru. Jalankan perintah ini dari folder `web`, lalu buka alamat yang ditampilkan.
+Gunakan Bun 1.4.5 atau lebih baru untuk menjalankan proyek. Siapkan Node.js 22.13 atau lebih baru untuk memasang dependensi dari `package-lock.json`. Jalankan dari folder `web`.
 
 ```sh
 npm run install:ci
-npm run db:local
-npm run dev
+bun run db:local
+bun run dev
 ```
+
+Buka alamat yang ditampilkan. Untuk membuat build, jalankan `bun run build`. Cloudflare Workers menjalankan build terbit dengan runtime `workerd`.
 
 ## Coba akun demo
 
@@ -20,7 +22,7 @@ Setelah dependensi terpasang, jalankan di PowerShell dari folder `web`.
 
 ```powershell
 $env:MCC_DEMO = "1"
-node node_modules/vite/bin/vite.js --port 5174
+bun run dev --port 5174
 ```
 
 Buka [pratinjau lokal](http://127.0.0.1:5174/) dan gunakan kata sandi `MccDemo123!`.
