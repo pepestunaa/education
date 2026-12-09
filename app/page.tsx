@@ -88,7 +88,7 @@ export default function Home() {
     </div></header>
     <main className="mcc-wrap mcc-main">
       {catalog?.demo && <p className="mcc-demo-note">Pratinjau lokal. Gunakan akun dummy di halaman ini.</p>}
-      <section className="mcc-hero" aria-labelledby="mcc-title">
+      <section className={catalog?.open && !loadError ? "mcc-hero mcc-hero-open" : "mcc-hero"} aria-labelledby="mcc-title">
         <div className="mcc-intro"><p className="mcc-org">MURIA COMPUTER CLUB</p>
           <h1 id="mcc-title">Pendaftaran<br />kelas MCC<span>.</span></h1>
           <p>Pilih satu jalur belajar dan berkembang bersama study group tetapmu selama satu semester.</p>

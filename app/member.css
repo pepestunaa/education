@@ -25,6 +25,23 @@
 .mcc-staff-link:hover { background: #edf2ff; border-color: #9eafd7; }
 .mcc-main { padding-top: 32px; padding-bottom: 52px; }
 .mcc-hero { position: relative; isolation: isolate; background: #192e58; color: #fff; overflow: hidden; border-radius: 16px 16px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mcc-hero-open::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 -55%;
+    width: 50%;
+    background: linear-gradient(90deg, transparent, #c5dcff22 50%, transparent);
+    pointer-events: none;
+    animation: mcc-registration-shimmer 6s ease-in-out infinite;
+  }
+
+  @keyframes mcc-registration-shimmer {
+    0%, 18% { transform: translateX(0) skewX(-18deg); }
+    62%, 100% { transform: translateX(330%) skewX(-18deg); }
+  }
+}
 .mcc-intro { padding: clamp(28px,4.6vw,56px); position: relative; z-index: 2; width: 65%; }
 .mcc-intro .mcc-org { color: #b9cafa; font: 650 .8rem/1.5 "IBM Plex Mono",Consolas,monospace; letter-spacing: .115em; }
 .mcc-intro h1 { font-family: "Barlow", "Segoe UI", Arial, sans-serif; font-size: clamp(2.65rem, 5.4vw, 4.85rem); font-weight: 690; line-height: .99; letter-spacing: -.058em; margin: 17px 0 16px; }
