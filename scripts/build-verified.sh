@@ -12,9 +12,9 @@ command -v timeout || {
   exit 69
 }
 
-vinext="${SITES_PROJECT_ROOT}/node_modules/.bin/vinext"
-if [[ ! -x "${vinext}" ]]; then
-  echo "vinext is unavailable. Run npm run install:ci and wait for it to finish before building." >&2
+vinext="${SITES_PROJECT_ROOT}/node_modules/vinext/dist/cli.js"
+if [[ ! -f "${vinext}" ]]; then
+  echo "vinext is unavailable. Run bun install --frozen-lockfile before building." >&2
   exit 69
 fi
 
@@ -23,4 +23,4 @@ timeout \
   --signal=TERM \
   --kill-after="${SITES_BUILD_KILL_AFTER:-10s}" \
   "${SITES_BUILD_TIMEOUT:-3m}" \
-  "${vinext}" build
+  bun "${vinext}" build
